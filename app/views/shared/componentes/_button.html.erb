@@ -1,0 +1,55 @@
+<!-- app/views/shared/components/_button.html.erb -->
+<% 
+  # Definir classes com base nas variantes
+  base_class = "inline-flex items-center justify-center rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+  
+  variant_classes = {
+    default: "bg-emerald-600 text-white hover:bg-emerald-700",
+    destructive: "bg-red-500 text-white hover:bg-red-600",
+    outline: "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
+    secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+    ghost: "hover:bg-accent hover:text-accent-foreground",
+    link: "text-emerald-600 underline-offset-4 hover:underline"
+  }
+  
+  size_classes = {
+    default: "h-10 px-4 py-2",
+    sm: "h-9 rounded-md px-3",
+    lg: "h-11 rounded-md px-8",
+    icon: "h-10 w-10"
+  }
+  
+  # Aplicar classes com base nos parâmetros
+  variant = local_assigns[:variant] || :default
+  size = local_assigns[:size] || :default
+  
+  classes = [
+    base_class,
+    variant_classes[variant.to_sym],
+    size_classes[size.to_sym],
+    local_assigns[:class]
+  ].compact.join(" ")
+  
+  # Determinar se é um link ou botão
+  is_link = local_assigns[:href].present?
+  
+  # Atributos comuns
+  attrs = {
+    class: classes,
+    disabled: local_assigns[:disabled],
+    data: local_assigns[:data]
+  }
+  
+  # Remover atributos nil
+  attrs.compact!
+%>
+
+<% if is_link %>
+  <%= link_to local_assigns[:href], **attrs do %>
+    <%= yield %>
+  <% end %>
+<% else %>
+  <button <%= tag.attributes(**attrs) %>>
+    <%= yield %>
+  </button>
+<% end %>

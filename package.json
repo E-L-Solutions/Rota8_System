@@ -1,0 +1,21 @@
+{
+  "name": "app",
+  "private": true,
+  "version": "1.0.0",
+  "devDependencies": {
+    "esbuild": "^0.25.4"
+  },
+  "scripts": {
+    "build": "esbuild app/javascript/*.* --bundle --sourcemap --format=esm --outdir=app/assets/builds --public-path=/assets --loader:.woff=file --loader:.woff2=file",
+    "build:css": "npx @tailwindcss/cli -i ./app/assets/stylesheets/application.tailwind.css -o ./app/assets/builds/application.css --minify"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.2.5",
+    "@hotwired/stimulus": "^3.2.2",
+    "@hotwired/turbo-rails": "^8.0.13",
+    "@tailwindcss/cli": "^4.1.7",
+    "app": "file:",
+    "chart.js": "^4.4.9",
+    "tailwindcss": "^4.1.7"
+  }
+}

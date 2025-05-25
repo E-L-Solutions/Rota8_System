@@ -1,0 +1,15 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  viagem: one
+  tipo: MyString
+  valor: 9.99
+  data_despesa: 2025-05-24 21:48:09
+  notas: MyString
+
+two:
+  viagem: two
+  tipo: MyString
+  valor: 9.99
+  data_despesa: 2025-05-24 21:48:09
+  notas: MyString

@@ -1,0 +1,23 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  viagem: one
+  ponto: one
+  hora_checkin: 2025-05-24 21:47:54
+  hora_checkout: 2025-05-24 21:47:54
+  quantia_coletada: 9.99
+  forma_pagamento: MyString
+  notas: MyString
+  caminho_recibo: MyString
+  status: MyString
+
+two:
+  viagem: two
+  ponto: two
+  hora_checkin: 2025-05-24 21:47:54
+  hora_checkout: 2025-05-24 21:47:54
+  quantia_coletada: 9.99
+  forma_pagamento: MyString
+  notas: MyString
+  caminho_recibo: MyString
+  status: MyString

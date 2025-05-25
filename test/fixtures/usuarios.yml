@@ -1,0 +1,19 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  email: MyString
+  senha_hash: MyString
+  nome: MyString
+  tipo_usuario: MyString
+  status: MyString
+  criado_em: 2025-05-24 21:37:56
+  atualizado_em: 2025-05-24 21:37:56
+
+two:
+  email: MyString
+  senha_hash: MyString
+  nome: MyString
+  tipo_usuario: MyString
+  status: MyString
+  criado_em: 2025-05-24 21:37:56
+  atualizado_em: 2025-05-24 21:37:56

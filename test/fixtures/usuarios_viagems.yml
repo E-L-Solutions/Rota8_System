@@ -1,0 +1,15 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  usuario: one
+  viagem: one
+  papel: MyString
+  data_entrada: 2025-05-24 21:46:00
+  data_saida: 2025-05-24 21:46:00
+
+two:
+  usuario: two
+  viagem: two
+  papel: MyString
+  data_entrada: 2025-05-24 21:46:00
+  data_saida: 2025-05-24 21:46:00

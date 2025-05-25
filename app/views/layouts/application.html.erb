@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rota8 - Sistema de Gerenciamento</title>
+  <%= csrf_meta_tags %>
+  <%= csp_meta_tag %>
+  <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+  <%= javascript_include_tag "application", "data-turbo-track": "reload", defer: true %>
+</head>
+<body class="flex h-screen bg-gray-50">
+
+  <!-- Menu lateral -->
+  <nav class="w-64 bg-emerald-900 text-black flex flex-col min-h-screen">
+    <div class="p-6 text-center font-bold text-xl border-b border-emerald-700 select-none">
+      Rota8
+    </div>
+    <ul class="flex-1 mt-6 space-y-2 px-4">
+      <li><%= link_to 'Dashboard', dashboard_index_path, class: 'block py-2 px-3 rounded hover:bg-emerald-700 transition' %></li>
+      <li><%= link_to 'Usuários', usuarios_path, class: 'block py-2 px-3 rounded hover:bg-emerald-700 transition' %></li>
+      <li><%= link_to 'Mesas', points_path, class: 'block py-2 px-3 rounded hover:bg-emerald-700 transition' %></li>
+      <li><%= link_to 'Viagens', trips_path, class: 'block py-2 px-3 rounded hover:bg-emerald-700 transition' %></li>
+      <li><%= link_to 'Rotas', routes_path, class: 'block py-2 px-3 rounded hover:bg-emerald-700 transition' %></li>
+      <li>
+<%= link_to 'Sair', destroy_usuario_session_path, method: :delete, data: { confirm: 'Tem certeza que deseja sair?' }, class: '...' %>
+
+</li>
+
+    </ul>
+  </nav>
+
+  <div class="flex-1 flex flex-col">
+    <!-- Barra superior -->
+    <header class="bg-white shadow flex justify-between items-center px-6 py-4">
+      <div class="text-xl font-semibold text-gray-700 select-none">Bem-vindo ao Rota8</div>
+      <div class="flex items-center space-x-4">
+        <span class="text-gray-600 select-none">
+          Olá, <%= current_usuario&.nome.presence || current_usuario&.email || "Usuário" %>
+        </span>
+        <%= button_to 'Sair', destroy_usuario_session_path, method: :delete, class: "text-sm bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded transition" %>
+      </div>
+    </header>
+
+    <!-- Conteúdo principal -->
+    <main class="flex-1 overflow-auto p-6 bg-white">
+      <%= yield %>
+    </main>
+  </div>
+
+</body>
+</html>

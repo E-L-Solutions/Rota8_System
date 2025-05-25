@@ -1,0 +1,115 @@
+<!-- app/views/points/index.html.erb -->
+<div class="space-y-6" data-controller="points">
+  <div class="flex justify-between items-center">
+    <h1 class="text-3xl font-bold">Mesas de Sinuca</h1>
+    <%= link_to new_point_path, class: "bg-emerald-600 hover:bg-emerald-700 text-white hover:shadow-glow transition-all duration-300 px-4 py-2 rounded-md flex items-center" do %>
+      <%= lucide_icon "plus", class: "mr-2 h-4 w-4" %>
+      Nova Mesa
+    <% end %>
+  </div>
+
+  <div class="flex items-center space-x-2">
+    <div class="relative flex-1">
+      <%= lucide_icon "search", class: "absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" %>
+      <input 
+        type="text" 
+        placeholder="Buscar por nome, local ou endereço..." 
+        class="pl-8 w-full border border-emerald-100 focus:border-emerald-300 rounded-md py-2 px-3"
+        data-points-target="searchInput"
+        data-action="input->points#search"
+      >
+    </div>
+    <select 
+      class="w-[180px] border border-emerald-100 focus:border-emerald-300 rounded-md py-2 px-3"
+      data-points-target="statusFilter"
+      data-action="change->points#filter"
+    >
+      <option value="all">Todas</option>
+      <option value="active">Ativas</option>
+      <option value="inactive">Em manutenção</option>
+    </select>
+  </div>
+
+  <div class="bg-white rounded-lg shadow-soft overflow-hidden border-0">
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gradient-to-r from-emerald-50 to-emerald-100">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nome</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Local</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tipo</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Valor/Hora</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Última Manutenção</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200" data-points-target="tableBody">
+          <% @tables.each do |table| %>
+            <tr class="hover:bg-gray-50 transition-colors" data-status="<%= table[:status] %>">
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900"><%= table[:name] %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><%= table[:location] %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><%= table[:type] %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">R$ <%= table[:expected_value] %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><%= table[:last_maintenance] %></td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full <%= table[:status] == 'active' ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' : 'bg-amber-100 text-amber-700 hover:bg-amber-200' %>">
+                  <%= table[:status] == 'active' ? 'Ativa' : 'Em manutenção' %>
+                </span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                <div class="relative" data-controller="dropdown">
+                  <button data-action="dropdown#toggle" class="text-gray-400 hover:text-gray-500 focus:outline-none">
+                    <%= lucide_icon "more-horizontal", class: "h-5 w-5" %>
+                  </button>
+                  <div data-dropdown-target="menu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg border border-gray-200 z-10">
+                    <div class="py-1 border-b border-gray-200 px-4 text-xs font-semibold text-gray-500">Ações</div>
+                    <div class="py-1">
+                      <button data-action="points#showHistory" data-table-id="<%= table[:id] %>" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center">
+                        <%= lucide_icon "history", class: "mr-2 h-4 w-4 text-emerald-500" %>
+                        Ver histórico
+                      </button>
+                    </div>
+                    <div class="py-1 border-t border-gray-200">
+                      <%= link_to edit_point_path(table[:id]), class: "block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" do %>
+                        Editar
+                      <% end %>
+                      <% if table[:status] == 'active' %>
+                        <button data-action="points#changeStatus" data-table-id="<%= table[:id] %>" data-status="inactive" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                          Marcar em manutenção
+                        </button>
+                      <% else %>
+                        <button data-action="points#changeStatus" data-table-id="<%= table[:id] %>" data-status="active" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                          Marcar como ativa
+                        </button>
+                      <% end %>
+                    </div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Modal de Histórico -->
+  <div data-points-target="historyModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-lg shadow-xl max-w-3xl w-full">
+      <div class="p-6 border-b border-gray-200">
+        <h3 class="text-lg font-semibold text-gray-900">Histórico - <span data-points-target="historyTitle"></span></h3>
+        <p class="text-sm text-gray-500">Histórico de manutenções e uso desta mesa</p>
+      </div>
+      <div class="p-6 space-y-6">
+        <!-- Conteúdo do histórico será carregado aqui -->
+        <div data-points-target="historyContent"></div>
+      </div>
+      <div class="p-6 border-t border-gray-200 flex justify-end">
+        <button data-action="points#closeHistoryModal" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50">
+          Fechar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

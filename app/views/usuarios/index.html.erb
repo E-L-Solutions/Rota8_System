@@ -1,0 +1,108 @@
+<div class="space-y-6" data-controller="usuarios">
+  <div class="flex justify-between items-center">
+    <div>
+      <h1 class="text-3xl font-bold gradient-text">Usuários</h1>
+      <p class="text-gray-500 mt-1">Gerencie os usuários do sistema</p>
+    </div>
+    <%= link_to new_usuario_path, 
+      class: "px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md shadow-sm hover:shadow-lg transition-all duration-300 flex items-center" do %>
+      <%= lucide_icon "plus", class: "mr-2 h-4 w-4" %>
+      Novo Usuário
+    <% end %>
+  </div>
+
+  <div class="flex items-center space-x-2">
+    <div class="relative flex-1">
+      <%= lucide_icon "search", class: "absolute left-2.5 top-2.5 h-4 w-4 text-gray-400" %>
+      <input type="text" placeholder="Buscar por nome ou email..." 
+        class="w-full pl-8 pr-3 py-2 border border-emerald-100 focus:ring focus:ring-emerald-200 rounded-md"
+        data-usuarios-target="searchInput"
+        data-action="input->usuarios#search">
+    </div>
+    <select class="w-[180px] appearance-none pl-3 pr-8 py-2 border border-emerald-100 focus:ring focus:ring-emerald-200 rounded-md bg-white"
+        data-usuarios-target="statusFilter"
+        data-action="change->usuarios#filter">
+      <option value="all">Todos</option>
+      <option value="ativo">Ativos</option>
+      <option value="inativo">Inativos</option>
+    </select>
+  </div>
+
+  <div class="space-y-4" data-controller="tabs">
+    <div class="flex border bg-white shadow-sm rounded-md overflow-hidden">
+      <button data-tabs-target="tab" data-tab="table" data-action="tabs#switchTab"
+        class="flex-1 py-2 px-4 text-sm font-medium bg-gradient-to-r from-emerald-500 to-emerald-600 text-white">
+        Tabela
+      </button>
+      <button data-tabs-target="tab" data-tab="cards" data-action="tabs#switchTab"
+        class="flex-1 py-2 px-4 text-sm font-medium text-gray-700 hover:bg-gray-50">
+        Cards
+      </button>
+    </div>
+
+    <!-- Tabela -->
+    <div data-tabs-target="content" data-tab="table" class="block">
+      <div class="bg-white rounded-lg shadow-sm border overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gradient-to-r from-emerald-50 to-emerald-100">
+            <tr>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nome</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tipo</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+              <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Ações</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200" data-usuarios-target="tableBody">
+            <% @usuarios.each do |usuario| %>
+              <tr class="hover:bg-gray-50 transition-colors" data-status="<%= usuario.status %>">
+                <td class="px-6 py-4 whitespace-nowrap"><%= usuario.nome.presence || 'Sem nome' %></td>
+                <td class="px-6 py-4 whitespace-nowrap"><%= usuario.email %></td>
+                <td class="px-6 py-4 whitespace-nowrap"><%= usuario.tipo_usuario.to_s.capitalize.presence || 'Indefinido' %></td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="text-xs font-semibold <%= usuario.status == 'ativo' ? 'text-green-600' : 'text-gray-500' %>">
+                  <%= usuario.status.to_s.capitalize.presence || 'Indefinido' %>
+                </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-right space-x-2">
+                  <%= link_to edit_usuario_path(usuario), class: "text-gray-500 hover:text-emerald-700" do %>
+                    <%= lucide_icon "edit", class: "h-4 w-4" %>
+                  <% end %>
+                  <%= link_to usuario_path(usuario), class: "text-gray-500 hover:text-emerald-700" do %>
+                    <%= lucide_icon "eye", class: "h-4 w-4" %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Cards -->
+    <div data-tabs-target="content" data-tab="cards" class="hidden">
+      <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <% @usuarios.each do |usuario| %>
+          <div class="bg-white rounded-lg shadow-sm border overflow-hidden p-4" data-status="<%= usuario.status %>">
+            <div class="flex justify-between items-center mb-2">
+              <h3 class="text-lg font-semibold"><%= usuario.nome.presence || 'Sem nome' %></h3>
+              <span class="text-xs font-semibold <%= usuario.status == 'ativo' ? 'text-green-600' : 'text-gray-500' %>">
+                <%= usuario.status.to_s.capitalize.presence || 'Indefinido' %>
+
+              </span>
+            </div>
+            <p class="text-sm text-gray-500"><%= usuario.email %></p>
+            <div class="mt-2 flex space-x-2">
+              <%= link_to edit_usuario_path(usuario), class: "text-emerald-600 hover:text-emerald-800" do %>
+                <%= lucide_icon "edit", class: "h-4 w-4" %>
+              <% end %>
+              <%= link_to usuario_path(usuario), class: "text-emerald-600 hover:text-emerald-800" do %>
+                <%= lucide_icon "eye", class: "h-4 w-4" %>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,15 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  viagem: one
+  tipo: MyString
+  hora_ocorrencia: 2025-05-24 21:48:25
+  descricao: MyString
+  caminho_anexo: MyString
+
+two:
+  viagem: two
+  tipo: MyString
+  hora_ocorrencia: 2025-05-24 21:48:25
+  descricao: MyString
+  caminho_anexo: MyString

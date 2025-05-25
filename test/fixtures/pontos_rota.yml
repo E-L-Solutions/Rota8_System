@@ -1,0 +1,11 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  rota: one
+  ponto: one
+  sequencia: 1
+
+two:
+  rota: two
+  ponto: two
+  sequencia: 1

@@ -1,0 +1,51 @@
+<!-- app/views/shared/_sidebar.html.erb -->
+<div class="flex flex-col h-full bg-white border-r shadow-sm">
+  <div class="p-6">
+    <%= render partial: 'shared/logo', locals: { size: 'large' } %>
+  </div>
+  <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+    <% 
+      is_admin = session[:user_role] == "admin"
+      
+      admin_links = [
+        { href: root_path, label: "Dashboard", icon: "home" },
+        { href: "#", label: "Usuários", icon: "users" },
+        { href: "#", label: "Mesas de Sinuca", icon: "table-tennis" },
+        { href: "#", label: "Rotas", icon: "map-pin" },
+        { href: "#", label: "Viagens", icon: "calendar" },
+        { href: "#", label: "Pagamentos", icon: "coins" },
+        { href: "#", label: "Ocorrências", icon: "alert-triangle" },
+        { href: "#", label: "Despesas", icon: "receipt" },
+        { href: "#", label: "Relatórios", icon: "clipboard-list" },
+        { href: "#", label: "Notificações", icon: "bell" },
+        { href: "#", label: "Configurações", icon: "settings" }
+      ]
+      
+      employee_links = [
+        { href: root_path, label: "Dashboard", icon: "home" },
+        { href: "#", label: "Minhas Rotas", icon: "map-pin" },
+        { href: "#", label: "Minhas Viagens", icon: "calendar" },
+        { href: "#", label: "Pagamentos", icon: "coins" },
+        { href: "#", label: "Ocorrências", icon: "alert-triangle" },
+        { href: "#", label: "Despesas", icon: "receipt" },
+        { href: "#", label: "Configurações", icon: "settings" }
+      ]
+      
+      links = is_admin ? admin_links : employee_links
+      current_path = request.path
+    %>
+    
+    <% links.each_with_index do |link, index| %>
+      <%= link_to link[:href], class: "sidebar-item flex items-center px-4 py-3 text-sm font-medium rounded-md transition-all #{current_path == link[:href] ? 'active-sidebar-item' : 'text-gray-700 hover:text-emerald-700'} animate-fade-in delay-#{index * 100}" do %>
+        <%= lucide_icon link[:icon], class: "mr-3 h-5 w-5 #{current_path == link[:href] ? 'text-white' : 'text-gray-500'}" %>
+        <%= link[:label] %>
+      <% end %>
+    <% end %>
+  </nav>
+  <div class="p-4 border-t">
+    <%= link_to logout_path, method: :delete, class: "flex items-center w-full px-4 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded-md hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-colors" do %>
+      <%= lucide_icon "log-out", class: "mr-2 h-4 w-4" %>
+      Sair
+    <% end %>
+  </div>
+</div>

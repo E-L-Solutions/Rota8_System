@@ -1,0 +1,56 @@
+<div class="space-y-6">
+  <div class="flex flex-col gap-2">
+    <h1 class="text-3xl font-bold">Dashboard</h1>
+    <p class="text-muted-foreground">Bem-vindo ao seu painel de controle do Rota8</p>
+  </div>
+
+  <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <!-- Card Total de Mesas -->
+    <div class="stat-card card-hover border-0 shadow-soft overflow-hidden animate-fade-in">
+      <div class="flex flex-row items-center justify-between space-y-0 pb-2 p-4 bg-gradient-to-r from-emerald-50 to-emerald-100">
+        <h3 class="text-sm font-medium">Total de Mesas</h3>
+        <div class="h-8 w-8 rounded-full bg-emerald-100 flex items-center justify-center">
+          <!-- ícone aqui se quiser -->
+        </div>
+      </div>
+      <div class="p-4">
+        <div class="text-2xl font-bold"><%= Ponto.count %></div>
+        <div class="flex items-center pt-1 text-xs text-green-600">
+          <span>+0 no último mês</span> <!-- Placeholder, pode calcular depois -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Card Usuários -->
+    <div class="stat-card card-hover border-0 shadow-soft overflow-hidden animate-fade-in delay-100">
+      <div class="flex flex-row items-center justify-between space-y-0 pb-2 p-4 bg-gradient-to-r from-emerald-50 to-amber-50">
+        <h3 class="text-sm font-medium">Usuários</h3>
+        <div class="h-8 w-8 rounded-full bg-amber-100 flex items-center justify-center">
+          <!-- ícone -->
+        </div>
+      </div>
+      <div class="p-4">
+        <div class="text-2xl font-bold"><%= Usuario.count %></div>
+        <div class="flex items-center pt-1 text-xs text-green-600">
+          <span>+0 no último mês</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card Locais Ativos -->
+    <div class="stat-card card-hover border-0 shadow-soft overflow-hidden animate-fade-in delay-200">
+      <div class="flex flex-row items-center justify-between space-y-0 pb-2 p-4 bg-gradient-to-r from-amber-50 to-emerald-50">
+        <h3 class="text-sm font-medium">Locais Ativos</h3>
+        <div class="h-8 w-8 rounded-full bg-emerald-100 flex items-center justify-center">
+          <!-- ícone -->
+        </div>
+      </div>
+      <div class="p-4">
+        <div class="text-2xl font-bold"><%= Rota.count %></div>
+        <div class="flex items-center pt-1 text-xs text-green-600">
+          <span>+0 no último mês</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
