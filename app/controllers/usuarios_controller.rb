@@ -1,5 +1,5 @@
 class UsuariosController < ApplicationController
-  before_action :authenticate_usuario!,:set_usuario, only: [:show, :edit, :update, :destroy]
+  before_action :authenticate_usuario!,:set_usuario, only: [:show, :edit, :update, :destroy,:create]
 
 
   def index
