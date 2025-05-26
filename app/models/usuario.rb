@@ -1,7 +1,13 @@
 class Usuario < ApplicationRecord
-  # Include default devise modules. Others available are:
-  # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
- devise :database_authenticatable, :registerable, :recoverable, :rememberable, :validatable
+  # Devise
+  devise :database_authenticatable, :registerable, :recoverable, :rememberable, :validatable
+
+  # Relacionamentos
   has_many :usuarios_viagens, foreign_key: :usuario_id
   has_many :viagens, through: :usuarios_viagens
+
+  # Validações
+  validates :nome, presence: true
+  validates :tipo_usuario, presence: true
+  validates :status, presence: true
 end

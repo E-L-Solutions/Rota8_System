@@ -1,6 +1,7 @@
 # app/controllers/usuarios/sessions_controller.rb
 class Usuarios::SessionsController < Devise::SessionsController
   # GET /usuarios/sign_in
+  layout 'auth'
   def new
     self.resource = resource_class.new(sign_in_params)
     clean_up_passwords(resource)

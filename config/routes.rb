@@ -1,18 +1,19 @@
 Rails.application.routes.draw do
-  get "usuarios/index"
-  get "usuarios/show"
-  get "usuarios/new"
-  get "usuarios/edit"
-  devise_for :usuarios
-
-  resources :usuarios, only: [:index, :show, :edit, :update, :destroy]
-
   root 'dashboard#index'
 
+  devise_for :usuarios, controllers: {
+    sessions: 'usuarios/sessions'
+  }
+
+  resources :usuarios
   resources :dashboard, only: [:index]
   resources :points
   resources :trips
   resources :routes
-  resources :usuarios
 
+  # ✅ Novos resources adicionados:
+  resources :checkins
+  resources :despesas
+  resources :ocorrencias  # Se renomear o model, ajuste aqui também!
+  resources :mesas
 end

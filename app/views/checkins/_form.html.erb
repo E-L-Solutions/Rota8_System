@@ -1,0 +1,42 @@
+<%= form_with(model: checkin, class: "contents") do |form| %>
+  <% if checkin.errors.any? %>
+    <div id="error_explanation" class="bg-red-50 text-red-500 px-3 py-2 font-medium rounded-md mt-3">
+      <h2><%= pluralize(checkin.errors.count, "error") %> prohibited this checkin from being saved:</h2>
+
+      <ul class="list-disc ml-6">
+        <% checkin.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="my-5">
+    <%= form.label :forma_pagamento %>
+    <%= form.text_field :forma_pagamento, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": checkin.errors[:forma_pagamento].none?, "border-red-400 focus:outline-red-600": checkin.errors[:forma_pagamento].any?}] %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :quantia_coletada %>
+    <%= form.text_field :quantia_coletada, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": checkin.errors[:quantia_coletada].none?, "border-red-400 focus:outline-red-600": checkin.errors[:quantia_coletada].any?}] %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :status %>
+    <%= form.text_field :status, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": checkin.errors[:status].none?, "border-red-400 focus:outline-red-600": checkin.errors[:status].any?}] %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :ponto_id %>
+    <%= form.text_field :ponto_id, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": checkin.errors[:ponto_id].none?, "border-red-400 focus:outline-red-600": checkin.errors[:ponto_id].any?}] %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :viagem_id %>
+    <%= form.text_field :viagem_id, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": checkin.errors[:viagem_id].none?, "border-red-400 focus:outline-red-600": checkin.errors[:viagem_id].any?}] %>
+  </div>
+
+  <div class="inline">
+    <%= form.submit class: "w-full sm:w-auto rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white inline-block font-medium cursor-pointer" %>
+  </div>
+<% end %>

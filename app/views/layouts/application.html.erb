@@ -8,28 +8,73 @@
   <%= csp_meta_tag %>
   <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
   <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
   <%= javascript_include_tag "application", "data-turbo-track": "reload", defer: true %>
 </head>
+
 <body class="flex h-screen bg-gray-50">
 
   <!-- Menu lateral -->
-  <nav class="w-64 bg-emerald-900 text-black flex flex-col min-h-screen">
-    <div class="p-6 text-center font-bold text-xl border-b border-emerald-700 select-none">
-      Rota8
-    </div>
-    <ul class="flex-1 mt-6 space-y-2 px-4">
-      <li><%= link_to 'Dashboard', dashboard_index_path, class: 'block py-2 px-3 rounded hover:bg-emerald-700 transition' %></li>
-      <li><%= link_to 'Usuários', usuarios_path, class: 'block py-2 px-3 rounded hover:bg-emerald-700 transition' %></li>
-      <li><%= link_to 'Mesas', points_path, class: 'block py-2 px-3 rounded hover:bg-emerald-700 transition' %></li>
-      <li><%= link_to 'Viagens', trips_path, class: 'block py-2 px-3 rounded hover:bg-emerald-700 transition' %></li>
-      <li><%= link_to 'Rotas', routes_path, class: 'block py-2 px-3 rounded hover:bg-emerald-700 transition' %></li>
-      <li>
-<%= link_to 'Sair', destroy_usuario_session_path, method: :delete, data: { confirm: 'Tem certeza que deseja sair?' }, class: '...' %>
+<nav class="w-64 bg-emerald-700 text-white flex flex-col min-h-screen">
+  <div class="p-6 text-center font-bold text-2xl border-b border-emerald-700">
+    Rota8
+  </div>
+  <ul class="flex-1 mt-6 space-y-2 px-4">
 
+<li class="sidebar-item relative group overflow-hidden">
+  <%= link_to dashboard_index_path, data: { turbo: false }, class: 'flex items-center gap-3 py-2 px-3 w-full' do %>
+    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+    <span>Dashboard</span>
+  <% end %>
 </li>
 
-    </ul>
-  </nav>
+
+
+
+
+  <li class="sidebar-item relative group overflow-hidden">
+    <%= link_to usuarios_path, data: { turbo: false }, class: 'flex items-center gap-3 py-2 px-3 relative w-full' do %>
+      <i data-lucide="users"></i>
+      <span>Usuários</span>
+    <% end %>
+  </li>
+
+  <li class="sidebar-item relative group overflow-hidden">
+    <%= link_to points_path, data: { turbo: false }, class: 'flex items-center gap-3 py-2 px-3 relative w-full' do %>
+      <i data-lucide="dice-6"></i>
+      <span>Mesas</span>
+    <% end %>
+  </li>
+
+  <li class="sidebar-item relative group overflow-hidden">
+    <%= link_to trips_path, data: { turbo: false }, class: 'flex items-center gap-3 py-2 px-3 relative w-full' do %>
+      <i data-lucide="car"></i>
+      <span>Viagens</span>
+    <% end %>
+  </li>
+
+  <li class="sidebar-item relative group overflow-hidden">
+    <%= link_to routes_path, data: { turbo: false }, class: 'flex items-center gap-3 py-2 px-3 relative w-full' do %>
+      <i data-lucide="route"></i>
+      <span>Rotas</span>
+    <% end %>
+  </li>
+
+  <li class="sidebar-item relative group overflow-hidden">
+  <button 
+    type="button" 
+    onclick="document.getElementById('logoutModal').classList.remove('hidden')" 
+    class="w-full text-left flex items-center gap-3 py-2 px-3 relative cursor-pointer">
+    <i data-lucide="log-out"></i>
+    <span>Sair</span>
+  </button>
+</li>
+
+
+</ul>
+
+</nav>
 
   <div class="flex-1 flex flex-col">
     <!-- Barra superior -->
@@ -39,7 +84,6 @@
         <span class="text-gray-600 select-none">
           Olá, <%= current_usuario&.nome.presence || current_usuario&.email || "Usuário" %>
         </span>
-        <%= button_to 'Sair', destroy_usuario_session_path, method: :delete, class: "text-sm bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded transition" %>
       </div>
     </header>
 
@@ -47,7 +91,34 @@
     <main class="flex-1 overflow-auto p-6 bg-white">
       <%= yield %>
     </main>
+
   </div>
+<!-- Modal de confirmação de logout -->
+<div id="logoutModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+  <div class="bg-white rounded-lg shadow-lg p-6 w-80 relative z-50">
+    <h2 class="text-lg font-semibold text-gray-800 mb-10 text-center">Deseja realmente sair?</h2>
+    
+    <div class="flex justify-between space-x-4">
+      <button 
+        type="button" 
+        onclick="document.getElementById('logoutModal').classList.add('hidden')" 
+        class="mt-2 btn-secondary text-left flex items-center gap-3 py-2 px-3 relative cursor-pointer">
+        Cancelar
+      </button>
+
+      <%= button_to 'Confirmar', destroy_usuario_session_path, method: :delete, data: { turbo: false }, class: 'mt-2 btn-primary text-left flex items-center gap-3 py-2 px-3 relative cursor-pointer' %>
+
+    </div>
+  </div>
+</div>
+
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    lucide.createIcons();
+  });
+</script>
+
 
 </body>
 </html>

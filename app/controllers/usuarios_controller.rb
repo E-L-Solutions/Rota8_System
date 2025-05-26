@@ -1,5 +1,6 @@
 class UsuariosController < ApplicationController
-  before_action :set_usuario, only: [:show, :edit, :update, :destroy]
+  before_action :authenticate_usuario!,:set_usuario, only: [:show, :edit, :update, :destroy]
+
 
   def index
     @usuarios = Usuario.all
@@ -15,15 +16,16 @@ class UsuariosController < ApplicationController
   def edit
   end
 
-  def create
-    @usuario = Usuario.new(usuario_params)
+ def create
+  @usuario = Usuario.new(usuario_params)
 
-    if @usuario.save
-      redirect_to @usuario, notice: 'Usuário criado com sucesso.'
-    else
-      render :new
-    end
+  if @usuario.save
+    redirect_to usuarios_path, notice: 'Usuário criado com sucesso.'
+  else
+    render :new
   end
+end
+
 
   def update
     if @usuario.update(usuario_params)
@@ -44,12 +46,17 @@ class UsuariosController < ApplicationController
     @usuario = Usuario.find(params[:id])
   end
 
-  def usuario_params
+def usuario_params
   allowed = [:email, :nome, :tipo_usuario, :status]
   if params[:usuario][:password].present?
     allowed += [:password, :password_confirmation]
   end
+  puts "PERMITINDO: #{allowed}"
+  puts "PARAMS: #{params[:usuario]}"
   params.require(:usuario).permit(allowed)
 end
+
+
+
 
 end

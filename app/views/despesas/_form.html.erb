@@ -1,0 +1,47 @@
+<%= form_with(model: despesa, class: "contents") do |form| %>
+  <% if despesa.errors.any? %>
+    <div id="error_explanation" class="bg-red-50 text-red-500 px-3 py-2 font-medium rounded-md mt-3">
+      <h2><%= pluralize(despesa.errors.count, "error") %> prohibited this despesa from being saved:</h2>
+
+      <ul class="list-disc ml-6">
+        <% despesa.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="my-5">
+    <%= form.label :tipo %>
+    <%= form.text_field :tipo, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": despesa.errors[:tipo].none?, "border-red-400 focus:outline-red-600": despesa.errors[:tipo].any?}] %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :valor %>
+    <%= form.text_field :valor, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": despesa.errors[:valor].none?, "border-red-400 focus:outline-red-600": despesa.errors[:valor].any?}] %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :descricao %>
+    <%= form.textarea :descricao, rows: 4, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": despesa.errors[:descricao].none?, "border-red-400 focus:outline-red-600": despesa.errors[:descricao].any?}] %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :data %>
+    <%= form.date_field :data, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": despesa.errors[:data].none?, "border-red-400 focus:outline-red-600": despesa.errors[:data].any?}] %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :viagem_id %>
+    <%= form.text_field :viagem_id, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": despesa.errors[:viagem_id].none?, "border-red-400 focus:outline-red-600": despesa.errors[:viagem_id].any?}] %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :usuario_id %>
+    <%= form.text_field :usuario_id, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": despesa.errors[:usuario_id].none?, "border-red-400 focus:outline-red-600": despesa.errors[:usuario_id].any?}] %>
+  </div>
+
+  <div class="inline">
+    <%= form.submit class: "w-full sm:w-auto rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white inline-block font-medium cursor-pointer" %>
+  </div>
+<% end %>

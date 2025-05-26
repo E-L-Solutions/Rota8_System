@@ -51,6 +51,8 @@
 }
 
 @layer components {
+
+
   /* Botões e elementos de UI */
   .btn-primary {
     @apply bg-emerald-600 hover:bg-emerald-700 text-white;
@@ -199,3 +201,4 @@
   content: "";
   @apply absolute inset-0 bg-[repeating-linear-gradient(45deg,white,white_4px,transparent_4px,transparent_8px)] rounded-full opacity-70;
 }
+
