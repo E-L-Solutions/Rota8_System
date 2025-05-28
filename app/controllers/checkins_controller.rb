@@ -1,70 +1,72 @@
 class CheckinsController < ApplicationController
+  before_action :authenticate_usuario!
   before_action :set_checkin, only: %i[ show edit update destroy ]
 
-  # GET /checkins or /checkins.json
   def index
-    @checkins = Checkin.all
+    @checkins = Checkin.includes(:viagem, :ponto).order(hora_checkin: :desc)
   end
 
-  # GET /checkins/1 or /checkins/1.json
   def show
   end
 
-  # GET /checkins/new
   def new
     @checkin = Checkin.new
+    @viagens = Viagem.ativas
+    @pontos = Ponto.ativos
   end
 
-  # GET /checkins/1/edit
   def edit
+    @viagens = Viagem.ativas
+    @pontos = Ponto.ativos
   end
 
-  # POST /checkins or /checkins.json
   def create
     @checkin = Checkin.new(checkin_params)
+    @checkin.hora_checkin = Time.current if @checkin.hora_checkin.blank?
 
     respond_to do |format|
       if @checkin.save
-        format.html { redirect_to @checkin, notice: "Checkin was successfully created." }
+        format.html { redirect_to @checkin, notice: "Check-in foi criado com sucesso." }
         format.json { render :show, status: :created, location: @checkin }
       else
+        @viagens = Viagem.ativas
+        @pontos = Ponto.ativos
         format.html { render :new, status: :unprocessable_entity }
         format.json { render json: @checkin.errors, status: :unprocessable_entity }
       end
     end
   end
 
-  # PATCH/PUT /checkins/1 or /checkins/1.json
   def update
     respond_to do |format|
       if @checkin.update(checkin_params)
-        format.html { redirect_to @checkin, notice: "Checkin was successfully updated." }
+        format.html { redirect_to @checkin, notice: "Check-in foi atualizado com sucesso." }
         format.json { render :show, status: :ok, location: @checkin }
       else
+        @viagens = Viagem.ativas
+        @pontos = Ponto.ativos
         format.html { render :edit, status: :unprocessable_entity }
         format.json { render json: @checkin.errors, status: :unprocessable_entity }
       end
     end
   end
 
-  # DELETE /checkins/1 or /checkins/1.json
   def destroy
     @checkin.destroy!
 
     respond_to do |format|
-      format.html { redirect_to checkins_path, status: :see_other, notice: "Checkin was successfully destroyed." }
+      format.html { redirect_to checkins_path, status: :see_other, notice: "Check-in foi excluído com sucesso." }
       format.json { head :no_content }
     end
   end
 
   private
-    # Use callbacks to share common setup or constraints between actions.
-    def set_checkin
-      @checkin = Checkin.find(params.expect(:id))
-    end
 
-    # Only allow a list of trusted parameters through.
-    def checkin_params
-      params.expect(checkin: [ :forma_pagamento, :quantia_coletada, :status, :ponto_id, :viagem_id ])
-    end
+  def set_checkin
+    @checkin = Checkin.find(params.expect(:id))
+  end
+
+  def checkin_params
+    params.expect(checkin: [ :hora_checkin, :hora_checkout, :quantia_coletada, :forma_pagamento, :notas, :caminho_recibo, :status, :ponto_id, :viagem_id ])
+  end
 end

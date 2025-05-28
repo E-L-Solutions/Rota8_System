@@ -1,62 +1,70 @@
 class UsuariosController < ApplicationController
-  before_action :authenticate_usuario!,:set_usuario, only: [:show, :edit, :update, :destroy,:create]
+ before_action :set_usuario, only: %i[ show edit update destroy ]
 
+ # GET /usuarios or /usuarios.json
+ def index
+   @usuarios = Usuario.all
+ end
 
-  def index
-    @usuarios = Usuario.all
-  end
+ # GET /usuarios/1 or /usuarios/1.json
+ def show
+ end
 
-  def show
-  end
+ # GET /usuarios/new
+ def new
+   @usuario = Usuario.new
+ end
 
-  def new
-    @usuario = Usuario.new
-  end
+ # GET /usuarios/1/edit
+ def edit
+ end
 
-  def edit
-  end
-
+ # POST /usuarios or /usuarios.json
  def create
-  @usuario = Usuario.new(usuario_params)
+   @usuario = Usuario.new(usuario_params)
 
-  if @usuario.save
-    redirect_to usuarios_path, notice: 'Usuário criado com sucesso.'
-  else
-    render :new
-  end
-end
+   respond_to do |format|
+     if @usuario.save
+       format.html { redirect_to usuario_url(@usuario), notice: "Usuário criado com sucesso." }
+       format.json { render :show, status: :created, location: @usuario }
+     else
+       format.html { render :new, status: :unprocessable_entity }
+       format.json { render json: @usuario.errors, status: :unprocessable_entity }
+     end
+   end
+ end
 
+ # PATCH/PUT /usuarios/1 or /usuarios/1.json
+ def update
+   respond_to do |format|
+     if @usuario.update(usuario_params)
+       format.html { redirect_to usuario_url(@usuario), notice: "Usuário atualizado com sucesso." }
+       format.json { render :show, status: :ok, location: @usuario }
+     else
+       format.html { render :edit, status: :unprocessable_entity }
+       format.json { render json: @usuario.errors, status: :unprocessable_entity }
+     end
+   end
+ end
 
-  def update
-    if @usuario.update(usuario_params)
-      redirect_to @usuario, notice: 'Usuário atualizado com sucesso.'
-    else
-      render :edit
-    end
-  end
+ # DELETE /usuarios/1 or /usuarios/1.json
+ def destroy
+   # Simplificando para resolver o problema imediato
+   @usuario.destroy
+   respond_to do |format|
+     format.html { redirect_to usuarios_url, notice: 'Usuário excluído com sucesso.' }
+     format.json { head :no_content }
+   end
+ end
 
-  def destroy
-    @usuario.destroy
-    redirect_to usuarios_url, notice: 'Usuário excluído com sucesso.'
-  end
+ private
+   # Use callbacks to share common setup or constraints between actions.
+   def set_usuario
+     @usuario = Usuario.find(params[:id])
+   end
 
-  private
-
-  def set_usuario
-    @usuario = Usuario.find(params[:id])
-  end
-
-def usuario_params
-  allowed = [:email, :nome, :tipo_usuario, :status]
-  if params[:usuario][:password].present?
-    allowed += [:password, :password_confirmation]
-  end
-  puts "PERMITINDO: #{allowed}"
-  puts "PARAMS: #{params[:usuario]}"
-  params.require(:usuario).permit(allowed)
-end
-
-
-
-
+   # Only allow a list of trusted parameters through.
+   def usuario_params
+     params.require(:usuario).permit(:nome, :email, :password, :password_confirmation, :tipo_usuario, :status)
+   end
 end

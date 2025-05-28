@@ -1,124 +1,81 @@
-<!-- app/views/trips/index.html.erb -->
-<div class="space-y-6" data-controller="trips">
-  <div class="flex justify-between items-center">
-    <div>
-      <h1 class="text-3xl font-bold gradient-text">Viagens</h1>
-      <p class="text-gray-500 mt-1">Gerencie as viagens e atribua técnicos aos locais</p>
-    </div>
-    <button 
-      data-action="trips#openNewTripModal" 
-      class="bg-emerald-600 hover:bg-emerald-700 text-white hover:shadow-glow transition-all duration-300 px-4 py-2 rounded-md flex items-center"
-    >
-      <%= lucide_icon "plus", class: "mr-2 h-4 w-4" %>
-      Nova Viagem
-    </button>
-  </div>
-
-  <div class="flex items-center space-x-2">
-    <div class="relative flex-1">
-      <%= lucide_icon "search", class: "absolute left-2.5 top-2.5 h-4 w-4 text-gray-400" %>
-      <input 
-        type="text" 
-        placeholder="Buscar por local, técnico ou veículo..." 
-        class="pl-8 w-full border border-emerald-100 focus:border-emerald-300 rounded-md py-2 px-3"
-        data-trips-target="searchInput"
-        data-action="input->trips#search"
-      >
-    </div>
-    <select 
-      class="w-[180px] border border-emerald-100 focus:border-emerald-300 rounded-md py-2 px-3"
-      data-trips-target="statusFilter"
-      data-action="change->trips#filter"
-    >
-      <option value="all">Todas</option>
-      <option value="in_progress">Em andamento</option>
-      <option value="completed">Finalizadas</option>
-    </select>
-  </div>
-
-  <div class="space-y-4" data-controller="tabs">
-    <div class="flex border bg-white shadow-sm rounded-md overflow-hidden">
-      <button
-        data-tabs-target="tab"
-        data-tab="table"
-        data-action="tabs#switchTab"
-        class="flex-1 py-2 px-4 text-sm font-medium bg-gradient-to-r from-emerald-500 to-emerald-600 text-white"
-      >
-        Tabela
-      </button>
-      <button
-        data-tabs-target="tab"
-        data-tab="cards"
-        data-action="tabs#switchTab"
-        class="flex-1 py-2 px-4 text-sm font-medium text-gray-700 hover:bg-gray-50"
-      >
-        Cards
-      </button>
+<div class="bg-white">
+  <div class="px-4 sm:px-6 lg:px-8">
+    <div class="sm:flex sm:items-center">
+      <div class="sm:flex-auto">
+        <h1 class="text-base font-semibold leading-6 text-gray-900">Viagens</h1>
+        <p class="mt-2 text-sm text-gray-700">Lista de todas as viagens realizadas.</p>
+      </div>
+      <div class="mt-4 sm:ml-16 sm:mt-0 sm:flex-none">
+        <%= link_to "Nova Viagem", new_trip_path, class: "block rounded-md bg-indigo-600 px-3 py-2 text-center text-sm font-semibold text-white shadow-sm hover:bg-indigo-500" %>
+      </div>
     </div>
 
-    <!-- Conteúdo da Tab Tabela -->
-    <div data-tabs-target="content" data-tab="table" class="block">
-      <div class="bg-white rounded-lg shadow-sm border-0 shadow-soft overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="min-w-full divide-y divide-gray-200">
-            <thead class="bg-gradient-to-r from-emerald-50 to-emerald-100">
+    <div class="mt-6 flex gap-4">
+      <%= form_with url: trips_path, method: :get, local: true, class: "flex gap-4 flex-1" do |form| %>
+        <%= form.text_field :search, placeholder: "Buscar por rota...", value: params[:search], class: "block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" %>
+        <%= form.select :status, options_for_select([
+          ['Todos os status', ''],
+          ['Planejada', 'planejada'],
+          ['Em andamento', 'em_andamento'],
+          ['Concluída', 'concluida'],
+          ['Cancelada', 'cancelada']
+        ], params[:status]), {}, { class: "rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" } %>
+        <%= form.submit "Filtrar", class: "rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50" %>
+      <% end %>
+    </div>
+
+    <div class="mt-8 flow-root">
+      <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
+        <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
+          <table class="min-w-full divide-y divide-gray-300">
+            <thead>
               <tr>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Local</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Técnico</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Veículo</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Início</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fim</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mesas Visitadas</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Coletado</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
+                <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-0">Rota</th>
+                <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Funcionários</th>
+                <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Data Início</th>
+                <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Status</th>
+                <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Pontos Visitados</th>
+                <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Total Coletado</th>
+                <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-0">
+                  <span class="sr-only">Ações</span>
+                </th>
               </tr>
             </thead>
-            <tbody class="bg-white divide-y divide-gray-200" data-trips-target="tableBody">
-              <% @trips.each do |trip| %>
-                <tr class="hover:bg-gray-50 transition-colors" data-status="<%= trip[:status] %>">
-                  <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900"><%= trip[:route] %></td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    <div class="flex items-center">
-                      <div class="h-6 w-6 rounded-full bg-emerald-500 flex items-center justify-center text-white text-xs font-medium mr-2">
-                        <%= trip[:employee][0..1] %>
-                      </div>
-                      <%= trip[:employee] %>
-                    </div>
+            <tbody class="divide-y divide-gray-200">
+              <% @viagens.each do |viagem| %>
+                <tr>
+                  <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-0">
+                    <%= link_to viagem.rota.nome_rota, trip_path(viagem), class: "text-indigo-600 hover:text-indigo-900" %>
                   </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><%= trip[:vehicle] %></td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><%= trip[:start_date] %></td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><%= trip[:end_date] || "-" %></td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><%= trip[:points_visited] %></td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-green-600 font-medium">R$ <%= trip[:total_collected].to_s.gsub(/(\d)(?=(\d\d\d)+(?!\d))/, "\\1.") %>,00</td>
-                  <td class="px-6 py-4 whitespace-nowrap">
-                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full <%= trip[:status] == 'in_progress' ? 'bg-blue-100 text-blue-700 hover:bg-blue-200' : 'bg-green-100 text-green-700' %>">
-                      <%= trip[:status] == 'in_progress' ? 'Em andamento' : 'Finalizada' %>
+                  <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                    <%= viagem.usuarios.map(&:nome).join(", ") %>
+                  </td>
+                  <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                    <%= viagem.data_inicio.strftime("%d/%m/%Y %H:%M") %>
+                  </td>
+                  <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                    <span class="inline-flex items-center rounded-full px-2 py-1 text-xs font-medium
+                      <%= case viagem.status
+                          when 'planejada' then 'bg-yellow-100 text-yellow-800'
+                          when 'em_andamento' then 'bg-blue-100 text-blue-800'
+                          when 'concluida' then 'bg-green-100 text-green-800'
+                          when 'cancelada' then 'bg-red-100 text-red-800'
+                          end %>">
+                      <%= viagem.status.humanize %>
                     </span>
                   </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                    <div class="relative" data-controller="dropdown">
-                      <button data-action="dropdown#toggle" class="text-gray-400 hover:text-gray-500 focus:outline-none">
-                        <%= lucide_icon "more-horizontal", class: "h-5 w-5" %>
-                      </button>
-                      <div data-dropdown-target="menu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg border border-gray-200 z-10">
-                        <div class="py-1 border-b border-gray-200 px-4 text-xs font-semibold text-gray-500">Ações</div>
-                        <div class="py-1">
-                          <button data-action="trips#showDetails" data-trip-id="<%= trip[:id] %>" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center">
-                            <%= lucide_icon "file-text", class: "mr-2 h-4 w-4 text-emerald-500" %>
-                            Ver detalhes
-                          </button>
-                        </div>
-                        <% if trip[:status] == 'in_progress' %>
-                          <div class="py-1 border-t border-gray-200">
-                            <button data-action="trips#finishTrip" data-trip-id="<%= trip[:id] %>" class="w-full text-left px-4 py-2 text-sm text-green-600 hover:bg-green-50 flex items-center">
-                              <%= lucide_icon "check-circle", class: "mr-2 h-4 w-4" %>
-                              Finalizar viagem
-                            </button>
-                          </div>
-                        <% end %>
-                      </div>
-                    </div>
+                  <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                    <%= viagem.pontos_visitados %>
+                  </td>
+                  <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                    R$ <%= number_with_precision(viagem.total_coletado, precision: 2) %>
+                  </td>
+                  <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-0">
+                    <%= link_to "Ver", trip_path(viagem), class: "text-indigo-600 hover:text-indigo-900 mr-4" %>
+                    <%= link_to "Editar", edit_trip_path(viagem), class: "text-indigo-600 hover:text-indigo-900 mr-4" %>
+                    <%= link_to "Excluir", trip_path(viagem), method: :delete, 
+                        confirm: "Tem certeza?", 
+                        class: "text-red-600 hover:text-red-900" %>
                   </td>
                 </tr>
               <% end %>
@@ -127,110 +84,5 @@
         </div>
       </div>
     </div>
-
-    <!-- Conteúdo da Tab Cards -->
-    <div data-tabs-target="content" data-tab="cards" class="hidden">
-      <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <% @trips.each do |trip| %>
-          <div class="bg-white rounded-lg shadow-sm border-0 shadow-soft overflow-hidden transition-transform duration-300 hover:-translate-y-1 hover:shadow-md" data-status="<%= trip[:status] %>">
-            <div class="p-4 <%= trip[:status] == 'in_progress' ? 'bg-gradient-to-r from-blue-50 to-emerald-50' : 'bg-gradient-to-r from-green-50 to-emerald-50' %>">
-              <div class="flex justify-between items-start">
-                <div>
-                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium mb-2 <%= trip[:status] == 'in_progress' ? 'bg-blue-100 text-blue-700 hover:bg-blue-200' : 'bg-green-100 text-green-700' %>">
-                    <%= trip[:status] == 'in_progress' ? 'Em andamento' : 'Finalizada' %>
-                  </span>
-                  <h3 class="text-lg font-semibold text-gray-900"><%= trip[:route] %></h3>
-                  <div class="flex items-center mt-1 text-sm text-gray-500">
-                    <%= lucide_icon "calendar", class: "h-3 w-3 mr-1 text-muted-foreground" %>
-                    <%= trip[:start_date] %>
-                  </div>
-                </div>
-                <div class="relative" data-controller="dropdown">
-                  <button data-action="dropdown#toggle" class="text-gray-400 hover:text-gray-500 focus:outline-none">
-                    <%= lucide_icon "more-horizontal", class: "h-5 w-5" %>
-                  </button>
-                  <div data-dropdown-target="menu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg border border-gray-200 z-10">
-                    <div class="py-1 border-b border-gray-200 px-4 text-xs font-semibold text-gray-500">Ações</div>
-                    <div class="py-1">
-                      <button data-action="trips#showDetails" data-trip-id="<%= trip[:id] %>" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center">
-                        <%= lucide_icon "file-text", class: "mr-2 h-4 w-4 text-emerald-500" %>
-                        Ver detalhes
-                      </button>
-                    </div>
-                    <% if trip[:status] == 'in_progress' %>
-                      <div class="py-1 border-t border-gray-200">
-                        <button data-action="trips#finishTrip" data-trip-id="<%= trip[:id] %>" class="w-full text-left px-4 py-2 text-sm text-green-600 hover:bg-green-50 flex items-center">
-                          <%= lucide_icon "check-circle", class: "mr-2 h-4 w-4" %>
-                          Finalizar viagem
-                        </button>
-                      </div>
-                    <% end %>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="p-4">
-              <div class="space-y-4">
-                <div class="flex items-center">
-                  <%= lucide_icon "user", class: "h-4 w-4 mr-2 text-emerald-500" %>
-                  <div class="flex items-center">
-                    <div class="h-6 w-6 rounded-full bg-emerald-500 flex items-center justify-center text-white text-xs font-medium mr-2">
-                      <%= trip[:employee][0..1] %>
-                    </div>
-                    <span class="font-medium"><%= trip[:employee] %></span>
-                  </div>
-                </div>
-
-                <div class="flex items-center">
-                  <%= lucide_icon "car", class: "h-4 w-4 mr-2 text-amber-500" %>
-                  <span><%= trip[:vehicle] %></span>
-                </div>
-
-                <div class="grid grid-cols-2 gap-2 mt-2">
-                  <div class="bg-gray-50 p-2 rounded-md">
-                    <div class="text-xs text-muted-foreground">Mesas visitadas</div>
-                    <div class="font-medium"><%= trip[:points_visited] %></div>
-                  </div>
-                  <div class="bg-green-50 p-2 rounded-md">
-                    <div class="text-xs text-muted-foreground">Total coletado</div>
-                    <div class="font-medium text-green-600">R$ <%= trip[:total_collected].to_s.gsub(/(\d)(?=(\d\d\d)+(?!\d))/, "\\1.") %>,00</div>
-                  </div>
-                </div>
-
-                <% if trip[:status] == 'in_progress' %>
-                  <button
-                    data-action="trips#finishTrip"
-                    data-trip-id="<%= trip[:id] %>"
-                    class="w-full py-2 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md shadow-sm flex items-center justify-center"
-                  >
-                    <%= lucide_icon "check-circle", class: "mr-2 h-4 w-4" %>
-                    Finalizar viagem
-                  </button>
-                <% else %>
-                  <button
-                    data-action="trips#showDetails"
-                    data-trip-id="<%= trip[:id] %>"
-                    class="w-full py-2 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md shadow-sm flex items-center justify-center"
-                  >
-                    <%= lucide_icon "file-text", class: "mr-2 h-4 w-4" %>
-                    Ver detalhes
-                  </button>
-                <% end %>
-              </div>
-            </div>
-          </div>
-        <% end %>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal de Nova Viagem -->
-  <div data-trips-target="newTripModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-    <!-- Conteúdo do modal -->
-  </div>
-
-  <!-- Modal de Detalhes da Viagem -->
-  <div data-trips-target="detailsModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-    <!-- Conteúdo do modal -->
   </div>
 </div>

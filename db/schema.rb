@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_05_24_224503) do
+ActiveRecord::Schema[8.0].define(version: 2025_05_28_020000) do
   create_table "checkins", force: :cascade do |t|
     t.integer "viagem_id", null: false
     t.integer "ponto_id", null: false
@@ -49,7 +49,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_05_24_224503) do
     t.index ["ponto_id"], name: "index_mesas_on_ponto_id"
   end
 
-  create_table "ocorrencia", force: :cascade do |t|
+  create_table "ocorrencias", force: :cascade do |t|
     t.integer "viagem_id", null: false
     t.string "tipo"
     t.datetime "hora_ocorrencia"
@@ -57,7 +57,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_05_24_224503) do
     t.string "caminho_anexo"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["viagem_id"], name: "index_ocorrencia_on_viagem_id"
+    t.index ["viagem_id"], name: "index_ocorrencias_on_viagem_id"
   end
 
   create_table "pontos", force: :cascade do |t|
@@ -74,17 +74,17 @@ ActiveRecord::Schema[8.0].define(version: 2025_05_24_224503) do
     t.datetime "updated_at", null: false
   end
 
-  create_table "pontos_rota", force: :cascade do |t|
+  create_table "pontos_rotas", force: :cascade do |t|
     t.integer "rota_id", null: false
     t.integer "ponto_id", null: false
     t.integer "sequencia"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["ponto_id"], name: "index_pontos_rota_on_ponto_id"
-    t.index ["rota_id"], name: "index_pontos_rota_on_rota_id"
+    t.index ["ponto_id"], name: "index_pontos_rotas_on_ponto_id"
+    t.index ["rota_id"], name: "index_pontos_rotas_on_rota_id"
   end
 
-  create_table "rota", force: :cascade do |t|
+  create_table "rotas", force: :cascade do |t|
     t.string "nome_rota"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -107,7 +107,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_05_24_224503) do
     t.index ["reset_password_token"], name: "index_usuarios_on_reset_password_token", unique: true
   end
 
-  create_table "usuarios_viagems", force: :cascade do |t|
+  create_table "usuarios_viagens", force: :cascade do |t|
     t.integer "usuario_id", null: false
     t.integer "viagem_id", null: false
     t.string "papel"
@@ -115,27 +115,27 @@ ActiveRecord::Schema[8.0].define(version: 2025_05_24_224503) do
     t.datetime "data_saida"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["usuario_id"], name: "index_usuarios_viagems_on_usuario_id"
-    t.index ["viagem_id"], name: "index_usuarios_viagems_on_viagem_id"
+    t.index ["usuario_id"], name: "index_usuarios_viagens_on_usuario_id"
+    t.index ["viagem_id"], name: "index_usuarios_viagens_on_viagem_id"
   end
 
-  create_table "viagems", force: :cascade do |t|
+  create_table "viagens", force: :cascade do |t|
     t.integer "rota_id", null: false
     t.datetime "data_inicio"
     t.string "status"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["rota_id"], name: "index_viagems_on_rota_id"
+    t.index ["rota_id"], name: "index_viagens_on_rota_id"
   end
 
   add_foreign_key "checkins", "pontos"
-  add_foreign_key "checkins", "viagems"
-  add_foreign_key "despesas", "viagems"
+  add_foreign_key "checkins", "viagens", column: "viagem_id"
+  add_foreign_key "despesas", "viagens", column: "viagem_id"
   add_foreign_key "mesas", "pontos"
-  add_foreign_key "ocorrencia", "viagems"
-  add_foreign_key "pontos_rota", "pontos"
-  add_foreign_key "pontos_rota", "rota", column: "rota_id"
-  add_foreign_key "usuarios_viagems", "usuarios"
-  add_foreign_key "usuarios_viagems", "viagems"
-  add_foreign_key "viagems", "rota", column: "rota_id"
+  add_foreign_key "ocorrencias", "viagens", column: "viagem_id"
+  add_foreign_key "pontos_rotas", "pontos"
+  add_foreign_key "pontos_rotas", "rotas"
+  add_foreign_key "usuarios_viagens", "usuarios"
+  add_foreign_key "usuarios_viagens", "viagens", column: "viagem_id"
+  add_foreign_key "viagens", "rotas"
 end

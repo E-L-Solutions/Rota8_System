@@ -1,9 +1,10 @@
 class DespesasController < ApplicationController
+  before_action :authenticate_usuario!
   before_action :set_despesa, only: %i[ show edit update destroy ]
 
   # GET /despesas or /despesas.json
   def index
-    @despesas = Despesa.all
+    @despesas = Despesa.includes(:viagem).order(data_despesa: :desc)
   end
 
   # GET /despesas/1 or /despesas/1.json
@@ -13,10 +14,12 @@ class DespesasController < ApplicationController
   # GET /despesas/new
   def new
     @despesa = Despesa.new
+    @viagens = Viagem.ativas
   end
 
   # GET /despesas/1/edit
   def edit
+    @viagens = Viagem.ativas
   end
 
   # POST /despesas or /despesas.json
@@ -25,9 +28,10 @@ class DespesasController < ApplicationController
 
     respond_to do |format|
       if @despesa.save
-        format.html { redirect_to @despesa, notice: "Despesa was successfully created." }
+        format.html { redirect_to @despesa, notice: "Despesa foi criada com sucesso." }
         format.json { render :show, status: :created, location: @despesa }
       else
+        @viagens = Viagem.ativas
         format.html { render :new, status: :unprocessable_entity }
         format.json { render json: @despesa.errors, status: :unprocessable_entity }
       end
@@ -38,9 +42,10 @@ class DespesasController < ApplicationController
   def update
     respond_to do |format|
       if @despesa.update(despesa_params)
-        format.html { redirect_to @despesa, notice: "Despesa was successfully updated." }
+        format.html { redirect_to @despesa, notice: "Despesa foi atualizada com sucesso." }
         format.json { render :show, status: :ok, location: @despesa }
       else
+        @viagens = Viagem.ativas
         format.html { render :edit, status: :unprocessable_entity }
         format.json { render json: @despesa.errors, status: :unprocessable_entity }
       end
@@ -52,7 +57,7 @@ class DespesasController < ApplicationController
     @despesa.destroy!
 
     respond_to do |format|
-      format.html { redirect_to despesas_path, status: :see_other, notice: "Despesa was successfully destroyed." }
+      format.html { redirect_to despesas_path, status: :see_other, notice: "Despesa foi excluída com sucesso." }
       format.json { head :no_content }
     end
   end
@@ -60,11 +65,11 @@ class DespesasController < ApplicationController
   private
     # Use callbacks to share common setup or constraints between actions.
     def set_despesa
-      @despesa = Despesa.find(params.expect(:id))
+      @despesa = Despesa.find(params[:id])
     end
 
     # Only allow a list of trusted parameters through.
     def despesa_params
-      params.expect(despesa: [ :tipo, :valor, :descricao, :data, :viagem_id, :usuario_id ])
+      params.require(:despesa).permit(:tipo, :valor, :data_despesa, :notas, :viagem_id)
     end
 end

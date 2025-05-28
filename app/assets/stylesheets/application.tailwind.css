@@ -2,6 +2,7 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+ 
 
 @layer base {
   :root {
@@ -201,4 +202,3 @@
   content: "";
   @apply absolute inset-0 bg-[repeating-linear-gradient(45deg,white,white_4px,transparent_4px,transparent_8px)] rounded-full opacity-70;
 }
-

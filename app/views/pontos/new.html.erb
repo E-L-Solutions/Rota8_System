@@ -1,0 +1,105 @@
+<div class="space-y-6">
+
+  <!-- Tabs -->
+  <div class="flex border-b border-gray-200 mb-4">
+    <button id="tab-table" class="px-4 py-2 border-b-2 border-emerald-600 text-emerald-600 font-semibold focus:outline-none" onclick="switchTab('table')">Tabela</button>
+    <button id="tab-map" class="px-4 py-2 border-b-2 border-transparent hover:border-emerald-600 focus:outline-none" onclick="switchTab('map')">Mapa</button>
+  </div>
+
+  <!-- Conteúdo Tabela -->
+  <div id="content-table">
+    <%= render 'form', ponto: @ponto %> <!-- formulário de cadastro tradicional -->
+  </div>
+
+  <!-- Conteúdo Mapa -->
+  <div id="content-map" class="hidden">
+   <div id="map" style="height: 500px;" class="rounded-md shadow border border-gray-300"></div>
+
+
+<div id="marker-info" class="mt-4 p-4 border border-gray-300 rounded hidden">
+  <p><strong>Endereço:</strong> <span id="address-label"></span></p>
+  <div class="mt-4 flex space-x-4">
+    <button id="save-point" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded" disabled>Salvar</button>
+    <button id="cancel-point" class="bg-gray-300 hover:bg-gray-400 px-4 py-2 rounded">Voltar</button>
+  </div>
+</div>
+
+  </div>
+</div>
+
+<script>
+ let map;
+let marker;
+
+function initializeMap() {
+  if (map) return;
+
+  map = L.map('map').setView([-23.55052, -46.633308], 13); // São Paulo padrão
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+
+  map.on('click', function(e) {
+    if (marker) {
+      map.removeLayer(marker);
+    }
+    marker = L.marker(e.latlng).addTo(map);
+
+    const lat = e.latlng.lat.toFixed(6);
+    const lng = e.latlng.lng.toFixed(6);
+
+    document.getElementById('address-label').innerText = `Latitude: ${lat}, Longitude: ${lng}`;
+    document.getElementById('marker-info').classList.remove('hidden');
+    document.getElementById('save-point').disabled = false;
+
+    document.getElementById('save-point').dataset.lat = lat;
+    document.getElementById('save-point').dataset.lng = lng;
+  });
+
+  document.getElementById('cancel-point').addEventListener('click', () => {
+    if (marker) {
+      map.removeLayer(marker);
+      marker = null;
+    }
+    document.getElementById('marker-info').classList.add('hidden');
+    document.getElementById('save-point').disabled = true;
+  });
+
+  document.getElementById('save-point').addEventListener('click', () => {
+    const lat = document.getElementById('save-point').dataset.lat;
+    const lng = document.getElementById('save-point').dataset.lng;
+    window.location.href = `<%= new_ponto_path %>?latitude=${lat}&longitude=${lng}`;
+  });
+}
+
+function switchTab(tab) {
+  const tabTable = document.getElementById('tab-table');
+  const tabMap = document.getElementById('tab-map');
+  const contentTable = document.getElementById('content-table');
+  const contentMap = document.getElementById('content-map');
+
+  if (tab === 'table') {
+    tabTable.classList.add('border-emerald-600', 'text-emerald-600', 'font-semibold');
+    tabTable.classList.remove('border-transparent');
+    tabMap.classList.remove('border-emerald-600', 'text-emerald-600', 'font-semibold');
+    tabMap.classList.add('border-transparent');
+    contentTable.classList.remove('hidden');
+    contentMap.classList.add('hidden');
+  } else {
+    tabMap.classList.add('border-emerald-600', 'text-emerald-600', 'font-semibold');
+    tabMap.classList.remove('border-transparent');
+    tabTable.classList.remove('border-emerald-600', 'text-emerald-600', 'font-semibold');
+    tabTable.classList.add('border-transparent');
+    contentMap.classList.remove('hidden');
+    contentTable.classList.add('hidden');
+
+    initializeMap();
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  switchTab('table');
+});
+
+</script>

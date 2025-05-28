@@ -1,33 +1,90 @@
-<%= form_with(model: usuario, local: true, class: "space-y-4") do |f| %>
-  <div>
-    <%= f.label :nome, class: "block text-sm font-medium text-gray-700" %>
-    <%= f.text_field :nome, class: "w-full px-3 py-2 border rounded-md focus:ring focus:ring-emerald-200" %>
+<% if @usuario.errors.any? %>
+  <div class="mb-4 bg-red-50 border-l-4 border-red-400 p-4">
+    <div class="flex">
+      <div class="flex-shrink-0">
+        <svg class="h-5 w-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+      </div>
+      <div class="ml-3">
+        <h3 class="text-sm font-medium text-red-800">
+          Erro<%= @usuario.errors.count > 1 ? 's' : '' %> encontrado<%= @usuario.errors.count > 1 ? 's' : '' %>:
+        </h3>
+        <div class="mt-2 text-sm text-red-700">
+          <ul class="list-disc list-inside space-y-1">
+            <% @usuario.errors.full_messages.each do |msg| %>
+              <li><%= msg %></li>
+            <% end %>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+<%= form_with(model: @usuario, data: { turbo: false }, local: true, class: "space-y-4") do |f| %>
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div class="sm:col-span-2">
+      <%= f.label :nome, "Nome completo", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.text_field :nome, 
+          autofocus: true,
+          placeholder: "Digite o nome completo",
+          class: "block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm" %>
+    </div>
+
+    <div class="sm:col-span-2">
+      <%= f.label :email, "Email", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.email_field :email, 
+          required: true,
+          placeholder: "usuario@exemplo.com",
+          class: "block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm" %>
+    </div>
+
+    <div>
+      <%= f.label :tipo_usuario, "Tipo de usuário", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.select :tipo_usuario, 
+          options_for_select([
+            ['Administrador', 'admin'],
+            ['Funcionário', 'employee']
+          ], @usuario.tipo_usuario), 
+          { prompt: "Selecione o tipo" }, 
+          { class: "block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm" } %>
+    </div>
+
+    <div>
+      <%= f.label :status, "Status", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.select :status, 
+          options_for_select([
+            ['Ativo', 'ativo'],
+            ['Inativo', 'inativo']
+          ], @usuario.status || 'ativo'), 
+          {}, 
+          { class: "block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm" } %>
+    </div>
+
+    <div>
+      <%= f.label :password, "Senha", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.password_field :password, 
+          minlength: 6,
+          placeholder: "Mínimo 6 caracteres",
+          class: "block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm" %>
+      <p class="mt-1 text-xs text-gray-500">A senha deve ter pelo menos 6 caracteres</p>
+    </div>
+
+    <div>
+      <%= f.label :password_confirmation, "Confirmar senha", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.password_field :password_confirmation, 
+          placeholder: "Digite a senha novamente",
+          class: "block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm" %>
+    </div>
   </div>
 
-  <div>
-    <%= f.label :email, class: "block text-sm font-medium text-gray-700" %>
-    <%= f.email_field :email, class: "w-full px-3 py-2 border rounded-md focus:ring focus:ring-emerald-200" %>
+  <div class="flex justify-end space-x-3 pt-4 border-t border-gray-200">
+    <%= link_to usuarios_path, 
+        class: "px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500" do %>
+      Cancelar
+    <% end %>
+    <%= f.submit (@usuario.new_record? ? "Criar Usuário" : "Atualizar Usuário"), 
+        class: "px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500" %>
   </div>
-
-  <div>
-    <%= f.label :tipo_usuario, class: "block text-sm font-medium text-gray-700" %>
-    <%= f.select :tipo_usuario, ['admin', 'funcionario'], {}, class: "w-full px-3 py-2 border rounded-md focus:ring focus:ring-emerald-200" %>
-  </div>
-
-  <div>
-    <%= f.label :status, class: "block text-sm font-medium text-gray-700" %>
-    <%= f.select :status, ['ativo', 'inativo'], {}, class: "w-full px-3 py-2 border rounded-md focus:ring focus:ring-emerald-200" %>
-  </div>
-
-  <div>
-    <%= f.label :password, class: "block text-sm font-medium text-gray-700" %>
-    <%= f.password_field :password, class: "w-full px-3 py-2 border rounded-md focus:ring focus:ring-emerald-200" %>
-  </div>
-
-  <div>
-    <%= f.label :password_confirmation, class: "block text-sm font-medium text-gray-700" %>
-    <%= f.password_field :password_confirmation, class: "w-full px-3 py-2 border rounded-md focus:ring focus:ring-emerald-200" %>
-  </div>
-
-  <%= f.submit class: "px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md shadow-sm" %>
 <% end %>

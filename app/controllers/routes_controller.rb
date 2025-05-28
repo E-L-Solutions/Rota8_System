@@ -1,90 +1,54 @@
-# app/controllers/routes_controller.rb
 class RoutesController < ApplicationController
-  before_action :set_route, only: [:show, :edit, :update, :destroy]
+  before_action :authenticate_usuario!
+  before_action :set_rota, only: [:show, :edit, :update, :destroy]
 
   def index
-    # Dados de exemplo para as rotas
-    @routes = [
-      {
-        id: 1,
-        name: "Zona Sul - Segunda",
-        region: "Zona Sul",
-        point_count: 12,
-        status: "active",
-      },
-      {
-        id: 2,
-        name: "Centro - Terça",
-        region: "Centro",
-        point_count: 15,
-        status: "active",
-      },
-      {
-        id: 3,
-        name: "Zona Leste - Quarta",
-        region: "Zona Leste",
-        point_count: 18,
-        status: "active",
-      },
-      {
-        id: 4,
-        name: "Zona Norte - Quinta",
-        region: "Zona Norte",
-        point_count: 14,
-        status: "inactive",
-      },
-      {
-        id: 5,
-        name: "Zona Oeste - Sexta",
-        region: "Zona Oeste",
-        point_count: 10,
-        status: "active",
-      },
-    ]
+    @rotas = Rota.includes(:pontos, :viagens).order(:nome_rota)
+    @rotas = @rotas.where("nome_rota ILIKE ?", "%#{params[:search]}%") if params[:search].present?
   end
 
   def show
-    # Exibir detalhes de uma rota específica
+    @pontos = @rota.pontos_ordenados
+    @viagens_recentes = @rota.viagens.includes(:usuarios).order(data_inicio: :desc).limit(5)
   end
 
   def new
-    # Formulário para criar uma nova rota
-  end
-
-  def edit
-    # Formulário para editar uma rota existente
+    @rota = Rota.new
   end
 
   def create
-    # Criar uma nova rota
-    redirect_to routes_path, notice: 'Rota criada com sucesso.'
+    @rota = Rota.new(rota_params)
+    
+    if @rota.save
+      redirect_to routes_path, notice: 'Rota criada com sucesso.'
+    else
+      render :new, status: :unprocessable_entity
+    end
+  end
+
+  def edit
   end
 
   def update
-    # Atualizar uma rota existente
-    redirect_to routes_path, notice: 'Rota atualizada com sucesso.'
+    if @rota.update(rota_params)
+      redirect_to @rota, notice: 'Rota atualizada com sucesso.'
+    else
+      render :edit, status: :unprocessable_entity
+    end
   end
 
   def destroy
-    # Excluir uma rota
+    @rota.destroy
     redirect_to routes_path, notice: 'Rota excluída com sucesso.'
   end
 
   private
 
-  def set_route
-    # Em um aplicativo real, você buscaria a rota no banco de dados
-    # Para este exemplo, vamos apenas simular
-    @route = {
-      id: params[:id].to_i,
-      name: "Rota #{params[:id]}",
-      region: "Região de Exemplo",
-      point_count: 10,
-      status: "active",
-    }
+  def set_rota
+    @rota = Rota.find(params[:id])
   end
 
-  def route_params
-    params.require(:route).permit(:name, :region, :status)
+  def rota_params
+    params.require(:rota).permit(:nome_rota)
   end
 end

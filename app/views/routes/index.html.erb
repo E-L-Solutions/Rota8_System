@@ -36,173 +36,68 @@
     </select>
   </div>
 
-  <div class="space-y-4" data-controller="tabs">
-    <div class="flex border bg-white shadow-sm rounded-md overflow-hidden">
-      <button
-        data-tabs-target="tab"
-        data-tab="table"
-        data-action="tabs#switchTab"
-        class="flex-1 py-2 px-4 text-sm font-medium bg-gradient-to-r from-emerald-500 to-emerald-600 text-white"
-      >
-        Tabela
-      </button>
-      <button
-        data-tabs-target="tab"
-        data-tab="cards"
-        data-action="tabs#switchTab"
-        class="flex-1 py-2 px-4 text-sm font-medium text-gray-700 hover:bg-gray-50"
-      >
-        Cards
-      </button>
-    </div>
-
-    <!-- Conteúdo da Tab Tabela -->
-    <div data-tabs-target="content" data-tab="table" class="block">
-      <div class="bg-white rounded-lg shadow-sm border overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="min-w-full divide-y divide-gray-200">
-            <thead class="bg-gradient-to-r from-emerald-50 to-emerald-100">
-              <tr>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nome</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Região</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pontos</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
-              </tr>
-            </thead>
-            <tbody class="bg-white divide-y divide-gray-200" data-routes-target="tableBody">
-              <% @routes.each do |route| %>
-                <tr class="hover:bg-gray-50 transition-colors" data-status="<%= route[:status] %>">
-                  <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900"><%= route[:name] %></td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><%= route[:region] %></td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><%= route[:point_count] %></td>
-                  <td class="px-6 py-4 whitespace-nowrap">
-                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full <%= route[:status] == 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700' %>">
-                      <%= route[:status] == 'active' ? 'Ativa' : 'Inativa' %>
-                    </span>
-                  </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                    <div class="relative" data-controller="dropdown">
-                      <button data-action="dropdown#toggle" class="text-gray-400 hover:text-gray-500 focus:outline-none">
-                        <%= lucide_icon "more-horizontal", class: "h-5 w-5" %>
-                      </button>
-                      <div data-dropdown-target="menu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg border border-gray-200 z-10">
-                        <div class="py-1 border-b border-gray-200 px-4 text-xs font-semibold text-gray-500">Ações</div>
-                        <div class="py-1">
-                          <button data-action="routes#showMap" data-route-id="<%= route[:id] %>" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center">
-                            <%= lucide_icon "map", class: "mr-2 h-4 w-4 text-emerald-500" %>
-                            Ver no mapa
-                          </button>
-                        </div>
-                        <div class="py-1 border-t border-gray-200">
-                          <%= link_to new_trip_path(route_id: route[:id]), class: "block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center" do %>
-                            <%= lucide_icon "calendar", class: "mr-2 h-4 w-4 text-emerald-500" %>
-                            Criar viagem
-                          <% end %>
-                        </div>
-                        <div class="py-1 border-t border-gray-200">
-                          <%= link_to edit_route_path(route[:id]), class: "block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" do %>
-                            Editar
-                          <% end %>
-                          <% if route[:status] == 'active' %>
-                            <button data-action="routes#changeStatus" data-route-id="<%= route[:id] %>" data-status="inactive" class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50">
-                              Desativar
-                            </button>
-                          <% else %>
-                            <button data-action="routes#changeStatus" data-route-id="<%= route[:id] %>" data-status="active" class="w-full text-left px-4 py-2 text-sm text-green-600 hover:bg-green-50">
-                              Ativar
-                            </button>
-                          <% end %>
-                        </div>
-                      </div>
-                    </div>
-                  </td>
-                </tr>
-              <% end %>
-            </tbody>
-          </table>
+  <div class="bg-white">
+    <div class="px-4 sm:px-6 lg:px-8">
+      <div class="sm:flex sm:items-center">
+        <div class="sm:flex-auto">
+          <h1 class="text-base font-semibold leading-6 text-gray-900">Rotas</h1>
+          <p class="mt-2 text-sm text-gray-700">Lista de todas as rotas cadastradas no sistema.</p>
+        </div>
+        <div class="mt-4 sm:ml-16 sm:mt-0 sm:flex-none">
+          <%= link_to "Nova Rota", new_route_path, class: "block rounded-md bg-indigo-600 px-3 py-2 text-center text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %>
         </div>
       </div>
-    </div>
 
-    <!-- Conteúdo da Tab Cards -->
-    <div data-tabs-target="content" data-tab="cards" class="hidden">
-      <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <% @routes.each do |route| %>
-          <div class="bg-white rounded-lg shadow-sm border overflow-hidden transition-transform duration-300 hover:-translate-y-1 hover:shadow-md" data-status="<%= route[:status] %>">
-            <div class="p-4 <%= route[:status] == 'active' ? 'bg-gradient-to-r from-emerald-50 to-emerald-100' : 'bg-gradient-to-r from-gray-50 to-gray-100' %>">
-              <div class="flex justify-between items-start">
-                <div>
-                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium mb-2 <%= route[:status] == 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700' %>">
-                    <%= route[:status] == 'active' ? 'Ativa' : 'Inativa' %>
-                  </span>
-                  <h3 class="text-lg font-semibold text-gray-900"><%= route[:name] %></h3>
-                  <div class="flex items-center mt-1 text-sm text-gray-500">
-                    <%= lucide_icon "map-pin", class: "h-3 w-3 mr-1" %>
-                    <%= route[:region] %>
-                  </div>
-                </div>
-                <div class="relative" data-controller="dropdown">
-                  <button data-action="dropdown#toggle" class="text-gray-400 hover:text-gray-500 focus:outline-none">
-                    <%= lucide_icon "more-horizontal", class: "h-5 w-5" %>
-                  </button>
-                  <div data-dropdown-target="menu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg border border-gray-200 z-10">
-                    <div class="py-1 border-b border-gray-200 px-4 text-xs font-semibold text-gray-500">Ações</div>
-                    <div class="py-1">
-                      <button data-action="routes#showMap" data-route-id="<%= route[:id] %>" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center">
-                        <%= lucide_icon "map", class: "mr-2 h-4 w-4 text-emerald-500" %>
-                        Ver no mapa
-                      </button>
-                    </div>
-                    <div class="py-1 border-t border-gray-200">
-                      <%= link_to new_trip_path(route_id: route[:id]), class: "block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center" do %>
-                        <%= lucide_icon "calendar", class: "mr-2 h-4 w-4 text-emerald-500" %>
-                        Criar viagem
-                      <% end %>
-                    </div>
-                    <div class="py-1 border-t border-gray-200">
-                      <%= link_to edit_route_path(route[:id]), class: "block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" do %>
-                        Editar
-                      <% end %>
-                      <% if route[:status] == 'active' %>
-                        <button data-action="routes#changeStatus" data-route-id="<%= route[:id] %>" data-status="inactive" class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50">
-                          Desativar
-                        </button>
-                      <% else %>
-                        <button data-action="routes#changeStatus" data-route-id="<%= route[:id] %>" data-status="active" class="w-full text-left px-4 py-2 text-sm text-green-600 hover:bg-green-50">
-                          Ativar
-                        </button>
-                      <% end %>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="p-4">
-              <div class="flex justify-between items-center mb-4">
-                <div class="flex items-center">
-                  <%= lucide_icon "route", class: "h-4 w-4 mr-2 text-emerald-500" %>
-                  <span class="text-sm font-medium"><%= route[:point_count] %> pontos</span>
-                </div>
-                <button
-                  data-action="routes#showMap"
-                  data-route-id="<%= route[:id] %>"
-                  class="px-2 py-1 text-xs border border-emerald-200 text-emerald-700 hover:bg-emerald-50 rounded-md transition-colors"
-                >
-                  Ver mapa
-                </button>
-              </div>
-
-              <div class="pt-2">
-                <%= link_to new_trip_path(route_id: route[:id]), class: "w-full py-2 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md shadow-sm flex items-center justify-center" do %>
-                  <%= lucide_icon "calendar", class: "mr-2 h-4 w-4" %>
-                  Criar viagem
-                  <%= lucide_icon "arrow-right", class: "ml-2 h-4 w-4" %>
-                <% end %>
-              </div>
-            </div>
-          </div>
+      <div class="mt-6">
+        <%= form_with url: routes_path, method: :get, local: true, class: "flex gap-4" do |form| %>
+          <%= form.text_field :search, placeholder: "Buscar rotas...", value: params[:search], class: "block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" %>
+          <%= form.submit "Buscar", class: "rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50" %>
         <% end %>
+      </div>
+
+      <div class="mt-8 flow-root">
+        <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
+          <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
+            <table class="min-w-full divide-y divide-gray-300">
+              <thead>
+                <tr>
+                  <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-0">Nome da Rota</th>
+                  <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Pontos</th>
+                  <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Viagens</th>
+                  <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Criada em</th>
+                  <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-0">
+                    <span class="sr-only">Ações</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-200">
+                <% @routes.each do |route| %>
+                  <tr>
+                    <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-0">
+                      <%= link_to route[:name], route_path(route), class: "text-indigo-600 hover:text-indigo-900" %>
+                    </td>
+                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                      <%= route[:point_count] %> pontos
+                    </td>
+                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                      <%= route[:trip_count] %> viagens
+                    </td>
+                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                      <%= route[:created_at].strftime("%d/%m/%Y") %>
+                    </td>
+                    <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-0">
+                      <%= link_to "Ver", route_path(route), class: "text-indigo-600 hover:text-indigo-900 mr-4" %>
+                      <%= link_to "Editar", edit_route_path(route), class: "text-indigo-600 hover:text-indigo-900 mr-4" %>
+                      <%= link_to "Excluir", route_path(route), method: :delete, 
+                          confirm: "Tem certeza?", 
+                          class: "text-red-600 hover:text-red-900" %>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
   </div>
