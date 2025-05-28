@@ -4,6 +4,8 @@ class CheckinsController < ApplicationController
 
   def index
     @checkins = Checkin.includes(:viagem, :ponto).order(hora_checkin: :desc)
+    @checkins = @checkins.where(status: params[:status]) if params[:status].present?
+    @checkins = @checkins.joins(:ponto).where("pontos.nome_cliente ILIKE ?", "%#{params[:search]}%") if params[:search].present?
   end
 
   def show

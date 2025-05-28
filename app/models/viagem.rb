@@ -9,17 +9,26 @@ class Viagem < ApplicationRecord
   has_many :ocorrencias, dependent: :destroy
   
   validates :data_inicio, presence: true
-  validates :status, presence: true, inclusion: { in: %w[planejada ativa concluida cancelada] }
+  validates :status, presence: true
   
-  scope :ativas, -> { where(status: 'ativa') }
+  scope :ativas, -> { where(status: ['ativa', 'em_andamento']) }
   scope :hoje, -> { where(data_inicio: Date.current.beginning_of_day..Date.current.end_of_day) }
+  scope :finalizadas, -> { where(status: 'finalizada') }
+
+  # enum status: {
+  #   planejada: 'planejada',
+  #   ativa: 'ativa', 
+  #   em_andamento: 'em_andamento',
+  #   finalizada: 'finalizada',
+  #   cancelada: 'cancelada'
+  # }
   
   def duracao
     return nil unless data_inicio
     
-    if status == 'concluida' && updated_at
+    if status == 'finalizada' && updated_at
       ((updated_at - data_inicio) / 1.hour).round(2)
-    elsif status == 'ativa'
+    elsif status == 'ativa' || status == 'em_andamento'
       ((Time.current - data_inicio) / 1.hour).round(2)
     end
   end

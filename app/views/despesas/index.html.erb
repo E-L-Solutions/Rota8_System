@@ -7,23 +7,45 @@
 
   <div class="flex justify-between items-center">
     <h1 class="font-bold text-4xl">Despesas</h1>
-    <%= link_to "New despesa", new_despesa_path, class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white block font-medium" %>
+    <%= link_to "Nova despesa", new_despesa_path, class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white block font-medium" %>
   </div>
 
-  <div id="despesas" class="min-w-full divide-y divide-gray-200 space-y-5">
-    <% if @despesas.any? %>
-      <% @despesas.each do |despesa| %>
-        <div class="flex flex-col sm:flex-row justify-between items-center pb-5 sm:pb-0">
-          <%= render despesa %>
-          <div class="w-full sm:w-auto flex flex-col sm:flex-row space-x-2 space-y-2">
-            <%= link_to "Show", despesa, class: "w-full sm:w-auto text-center rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
-            <%= link_to "Edit", edit_despesa_path(despesa), class: "w-full sm:w-auto text-center rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
-            <%= button_to "Destroy", despesa, method: :delete, class: "w-full sm:w-auto rounded-md px-3.5 py-2.5 text-white bg-red-600 hover:bg-red-500 font-medium cursor-pointer", data: { turbo_confirm: "Are you sure?" } %>
-          </div>
-        </div>
-      <% end %>
-    <% else %>
-      <p class="text-center my-10">No despesas found.</p>
-    <% end %>
+  <div class="mt-8 overflow-hidden shadow ring-1 ring-black ring-opacity-5 sm:rounded-lg">
+    <table class="min-w-full divide-y divide-gray-300">
+      <thead class="bg-gray-50">
+        <tr>
+          <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900">Tipo</th>
+          <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Valor</th>
+          <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Data</th>
+          <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Viagem</th>
+          <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
+            <span class="sr-only">Ações</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-200 bg-white">
+        <% if @despesas.any? %>
+          <% @despesas.each do |despesa| %>
+            <tr>
+              <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900"><%= despesa.tipo %></td>
+              <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">R$ <%= number_with_precision(despesa.valor, precision: 2) %></td>
+              <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500"><%= despesa.data_despesa&.strftime("%d/%m/%Y") %></td>
+              <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500"><%= despesa.viagem_id %></td>
+              <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
+                <div class="flex justify-end space-x-2">
+                  <%= link_to "Ver", despesa, class: "text-blue-600 hover:text-blue-900" %>
+                  <%= link_to "Editar", edit_despesa_path(despesa), class: "text-blue-600 hover:text-blue-900" %>
+                  <%= button_to "Excluir", despesa, method: :delete, class: "text-red-600 hover:text-red-900 bg-transparent border-none cursor-pointer", data: { turbo_confirm: "Tem certeza?" } %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        <% else %>
+          <tr>
+            <td colspan="5" class="px-3 py-4 text-sm text-center text-gray-500">Nenhuma despesa encontrada.</td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
   </div>
 </div>

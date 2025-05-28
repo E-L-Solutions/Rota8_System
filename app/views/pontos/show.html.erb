@@ -1,2 +1,92 @@
-<h1>Points#show</h1>
-<p>Find me in app/views/points/show.html.erb</p>
+<div class="max-w-2xl mx-auto">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-900">Detalhes do Ponto</h1>
+    <p class="text-gray-600 mt-1">Informações completas do ponto de coleta</p>
+  </div>
+
+  <div class="bg-white shadow rounded-lg overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-200">
+      <div class="flex items-center">
+        <div class="h-12 w-12 rounded-full bg-emerald-100 flex items-center justify-center">
+          <span class="text-lg font-medium text-emerald-800">
+            <%= @ponto.nome_cliente.present? ? @ponto.nome_cliente.first.upcase : 'P' %>
+          </span>
+        </div>
+        <div class="ml-4">
+          <h3 class="text-lg font-medium text-gray-900">
+            <%= @ponto.nome_cliente.presence || 'Sem nome' %>
+          </h3>
+          <p class="text-sm text-gray-500"><%= @ponto.endereco %></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="px-6 py-4 space-y-4">
+      <% if @ponto.cpf_cnpj.present? %>
+        <div>
+          <dt class="text-sm font-medium text-gray-500">CPF/CNPJ</dt>
+          <dd class="mt-1 text-sm text-gray-900"><%= @ponto.cpf_cnpj %></dd>
+        </div>
+      <% end %>
+
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Telefone</dt>
+        <dd class="mt-1 text-sm text-gray-900"><%= @ponto.telefone.presence || 'Não informado' %></dd>
+      </div>
+
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Quantia Esperada</dt>
+        <dd class="mt-1 text-sm text-gray-900">R$ <%= number_with_precision(@ponto.quantia_esperada, precision: 2) %></dd>
+      </div>
+
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Status</dt>
+        <dd class="mt-1">
+          <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full 
+            <%= @ponto.status == 'ativo' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800' %>">
+            <%= @ponto.status.to_s.capitalize.presence || 'Indefinido' %>
+          </span>
+        </dd>
+      </div>
+
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Localização</dt>
+        <dd class="mt-1 text-sm text-gray-900">
+          Latitude: <%= @ponto.latitude %>, Longitude: <%= @ponto.longitude %>
+        </dd>
+      </div>
+
+      <% if @ponto.notas.present? %>
+        <div>
+          <dt class="text-sm font-medium text-gray-500">Notas</dt>
+          <dd class="mt-1 text-sm text-gray-900"><%= @ponto.notas %></dd>
+        </div>
+      <% end %>
+
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Data de criação</dt>
+        <dd class="mt-1 text-sm text-gray-900">
+          <%= @ponto.created_at.strftime("%d/%m/%Y às %H:%M") if @ponto.created_at %>
+        </dd>
+      </div>
+
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Última atualização</dt>
+        <dd class="mt-1 text-sm text-gray-900">
+          <%= @ponto.updated_at.strftime("%d/%m/%Y às %H:%M") if @ponto.updated_at %>
+        </dd>
+      </div>
+    </div>
+
+    <div class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex justify-end space-x-3">
+      <%= link_to pontos_path, 
+          class: "px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50" do %>
+        Voltar
+      <% end %>
+      <%= link_to edit_ponto_path(@ponto), 
+          class: "px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700" do %>
+        Editar
+      <% end %>
+    </div>
+  </div>
+</div>

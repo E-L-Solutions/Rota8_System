@@ -252,12 +252,12 @@ document.addEventListener('DOMContentLoaded', function() {
   const filterStatus = document.getElementById('filterStatus');
   const filterInfo = document.getElementById('filterInfo');
   
-  // Aplicar filtros
+<%# Aplicando Filtros %>
   function applyFilters() {
     const searchTerm = searchInput.value.toLowerCase().trim();
     const statusValue = statusFilter.value;
     
-    // Filtrar linhas da tabela
+    
     const rows = document.querySelectorAll('.user-row');
     let visibleRows = 0;
     
@@ -277,7 +277,7 @@ document.addEventListener('DOMContentLoaded', function() {
       }
     });
     
-    // Filtrar cards
+    
     const cards = document.querySelectorAll('.user-card');
     let visibleCards = 0;
     
@@ -297,7 +297,7 @@ document.addEventListener('DOMContentLoaded', function() {
       }
     });
     
-    // Mostrar status do filtro
+
     if (searchTerm || statusValue !== 'all') {
       filterStatus.style.display = 'block';
       filterInfo.textContent = `Mostrando ${visibleRows} usuário(s) de ${rows.length} total.`;
@@ -306,12 +306,11 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   }
   
-  // Event listeners
   searchInput.addEventListener('input', applyFilters);
   statusFilter.addEventListener('change', applyFilters);
 });
 
-// Função para trocar tabs
+
 function switchTab(tab) {
   const tableView = document.getElementById('tableView');
   const cardsView = document.getElementById('cardsView');

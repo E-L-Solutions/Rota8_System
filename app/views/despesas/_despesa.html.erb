@@ -1,26 +1,26 @@
-<div id="<%= dom_id despesa %>" class="w-full sm:w-auto my-5 space-y-5">
-  <div>
-    <strong class="block font-medium mb-1">Tipo:</strong>
-    <%= despesa.tipo %>
+<div id="<%= dom_id despesa %>" class="bg-white shadow overflow-hidden sm:rounded-lg mb-6">
+  <div class="px-4 py-5 sm:px-6">
+    <h3 class="text-lg leading-6 font-medium text-gray-900">
+      <%= despesa.tipo %>
+    </h3>
+    <p class="mt-1 max-w-2xl text-sm text-gray-500">
+      <%= despesa.data_despesa&.strftime("%d/%m/%Y") %>
+    </p>
   </div>
-  <div>
-    <strong class="block font-medium mb-1">Valor:</strong>
-    <%= despesa.valor %>
-  </div>
-  <div>
-    <strong class="block font-medium mb-1">Descricao:</strong>
-    <%= despesa.descricao %>
-  </div>
-  <div>
-    <strong class="block font-medium mb-1">Data:</strong>
-    <%= despesa.data %>
-  </div>
-  <div>
-    <strong class="block font-medium mb-1">Viagem:</strong>
-    <%= despesa.viagem_id %>
-  </div>
-  <div>
-    <strong class="block font-medium mb-1">Usuario:</strong>
-    <%= despesa.usuario_id %>
+  <div class="border-t border-gray-200 px-4 py-5 sm:p-0">
+    <dl class="sm:divide-y sm:divide-gray-200">
+      <div class="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+        <dt class="text-sm font-medium text-gray-500">Valor</dt>
+        <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">R$ <%= number_with_precision(despesa.valor, precision: 2) %></dd>
+      </div>
+      <div class="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+        <dt class="text-sm font-medium text-gray-500">Viagem</dt>
+        <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2"><%= despesa.viagem_id %></dd>
+      </div>
+      <div class="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+        <dt class="text-sm font-medium text-gray-500">Notas</dt>
+        <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2"><%= despesa.notas || "Nenhuma nota adicional" %></dd>
+      </div>
+    </dl>
   </div>
 </div>

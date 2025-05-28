@@ -1,9 +1,26 @@
-<% content_for :title, "New checkin" %>
+<% content_for :title, "Novo Check-in" %>
 
-<div class="md:w-2/3 w-full">
-  <h1 class="font-bold text-4xl">New checkin</h1>
+<div class="min-h-screen bg-gray-50 py-8">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-emerald-50 to-teal-50">
+        <div class="flex justify-between items-center">
+          <div>
+            <h1 class="text-2xl font-bold text-gray-900">Novo Check-in</h1>
+            <p class="text-gray-600 mt-1">Registre um novo check-in</p>
+          </div>
+          <%= link_to checkins_path, class: "inline-flex items-center px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white font-medium rounded-lg transition-colors duration-200" do %>
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+            </svg>
+            Voltar
+          <% end %>
+        </div>
+      </div>
 
-  <%= render "form", checkin: @checkin %>
-
-  <%= link_to "Back to checkins", checkins_path, class: "w-full sm:w-auto text-center mt-2 sm:mt-0 sm:ml-2 rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
+      <div class="p-6">
+        <%= render "form", checkin: @checkin %>
+      </div>
+    </div>
+  </div>
 </div>

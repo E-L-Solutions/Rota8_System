@@ -5,6 +5,10 @@ class MesasController < ApplicationController
   # GET /mesas
   def index
     @mesas = Mesa.includes(:ponto).order(:numero_mesa)
+    @mesas = @mesas.where(status: params[:status]) if params[:status].present?
+    @mesas = @mesas.where(ponto_id: params[:ponto_id]) if params[:ponto_id].present?
+    
+    @pontos = Ponto.ativos
 
     render json: @mesas
   end

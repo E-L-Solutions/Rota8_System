@@ -1,6 +1,9 @@
 <div class="space-y-6" data-controller="points">
   <div class="flex justify-between items-center">
-    <h1 class="text-3xl font-bold">Pontos</h1>
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Pontos</h1>
+      <p class="text-gray-600 mt-1">Gerencie os pontos de coleta</p>
+    </div>
     <%= link_to new_ponto_path, class: "bg-emerald-600 hover:bg-emerald-700 text-white hover:shadow-glow transition-all duration-300 px-4 py-2 rounded-md flex items-center" do %>
       <%= lucide_icon "plus", class: "mr-2 h-4 w-4" %>
       Novo Ponto
@@ -23,23 +26,21 @@
       data-points-target="statusFilter"
       data-action="change->points#filter"
     >
-      <option value="all">Todas</option>
-      <option value="active">Ativas</option>
-      <option value="inactive">Inativas</option>
+      <option value="all">Todos os status</option>
+      <option value="ativo">Ativos</option>
+      <option value="inativo">Inativos</option>
     </select>
   </div>
 
-  <div class="bg-white rounded-lg shadow-soft overflow-hidden border-0">
+  <div class="bg-white rounded-lg shadow-soft overflow-hidden border">
     <div class="overflow-x-auto">
       <table class="min-w-full divide-y divide-gray-200">
         <thead class="bg-gradient-to-r from-emerald-50 to-emerald-100">
           <tr>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nome</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nome do Cliente</th>
             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Endereço</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Cidade</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estado</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Latitude</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Longitude</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Telefone</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantia Esperada</th>
             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
             <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
           </tr>
@@ -47,25 +48,100 @@
         <tbody class="bg-white divide-y divide-gray-200" data-points-target="tableBody">
           <% @pontos.each do |ponto| %>
             <tr class="hover:bg-gray-50 transition-colors" data-status="<%= ponto.status %>">
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900"><%= ponto.nome %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900"><%= ponto.nome_cliente %></td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><%= ponto.endereco %></td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><%= ponto.cidade %></td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><%= ponto.estado %></td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><%= ponto.latitude %></td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><%= ponto.longitude %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><%= ponto.telefone %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">R$ <%= number_with_precision(ponto.quantia_esperada, precision: 2) %></td>
               <td class="px-6 py-4 whitespace-nowrap">
-                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full <%= ponto.status == 'active' ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' : 'bg-amber-100 text-amber-700 hover:bg-amber-200' %>">
-                  <%= ponto.status == 'active' ? 'Ativo' : 'Inativo' %>
+                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full <%= ponto.status == 'ativo' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' %>">
+                  <%= ponto.status == 'ativo' ? 'Ativo' : 'Inativo' %>
                 </span>
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                <%= link_to 'Editar', edit_ponto_path(ponto), class: "text-emerald-600 hover:text-emerald-800" %> |
-                <%= link_to 'Excluir', ponto_path(ponto), method: :delete, data: { confirm: 'Tem certeza?' }, class: "text-red-600 hover:text-red-800" %>
+                <div class="flex justify-end space-x-2">
+                  <%= link_to ponto_path(ponto), 
+                      class: "text-emerald-600 hover:text-emerald-900",
+                      title: "Visualizar" do %>
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                    </svg>
+                  <% end %>
+                  <%= link_to edit_ponto_path(ponto), 
+                      class: "text-blue-600 hover:text-blue-900",
+                      title: "Editar" do %>
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                    </svg>
+                  <% end %>
+                  <%= link_to ponto_path(ponto), 
+                      method: :delete,
+                      data: { confirm: "Tem certeza que deseja excluir este ponto?" },
+                      class: "text-red-600 hover:text-red-900",
+                      title: "Excluir" do %>
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                    </svg>
+                  <% end %>
+                </div>
               </td>
             </tr>
           <% end %>
         </tbody>
       </table>
     </div>
+    
+    <% if @pontos.empty? %>
+      <div class="text-center py-12">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+        </svg>
+        <h3 class="mt-2 text-sm font-medium text-gray-900">Nenhum ponto encontrado</h3>
+        <p class="mt-1 text-sm text-gray-500">Comece criando um novo ponto de coleta.</p>
+        <div class="mt-6">
+          <%= link_to new_ponto_path, 
+            class: "inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-emerald-600 hover:bg-emerald-700" do %>
+            <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+            </svg>
+            Novo Ponto
+          <% end %>
+        </div>
+      </div>
+    <% end %>
   </div>
 </div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.querySelector('[data-points-target="searchInput"]');
+    const statusFilter = document.querySelector('[data-points-target="statusFilter"]');
+    const tableRows = document.querySelectorAll('[data-points-target="tableBody"] tr');
+    
+    function filterTable() {
+      const searchTerm = searchInput.value.toLowerCase();
+      const statusValue = statusFilter.value;
+      
+      tableRows.forEach(row => {
+        const nome = row.querySelector('td:first-child').textContent.toLowerCase();
+        const endereco = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+        const status = row.dataset.status;
+        
+        const matchesSearch = nome.includes(searchTerm) || endereco.includes(searchTerm);
+        const matchesStatus = statusValue === 'all' || status === statusValue;
+        
+        if (matchesSearch && matchesStatus) {
+          row.style.display = '';
+        } else {
+          row.style.display = 'none';
+        }
+      });
+    }
+    
+    if (searchInput && statusFilter) {
+      searchInput.addEventListener('input', filterTable);
+      statusFilter.addEventListener('change', filterTable);
+    }
+  });
+</script>

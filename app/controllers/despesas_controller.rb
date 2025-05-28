@@ -5,6 +5,11 @@ class DespesasController < ApplicationController
   # GET /despesas or /despesas.json
   def index
     @despesas = Despesa.includes(:viagem).order(data_despesa: :desc)
+    @despesas = @despesas.where(tipo: params[:tipo]) if params[:tipo].present?
+    @despesas = @despesas.joins(:viagem).where("viagens.id = ?", params[:viagem_id]) if params[:viagem_id].present?
+    
+    @total_despesas = @despesas.sum(:valor)
+    @despesas_por_tipo = @despesas.group(:tipo).sum(:valor)
   end
 
   # GET /despesas/1 or /despesas/1.json
@@ -14,6 +19,7 @@ class DespesasController < ApplicationController
   # GET /despesas/new
   def new
     @despesa = Despesa.new
+    @despesa.data_despesa = Date.current
     @viagens = Viagem.ativas
   end
 

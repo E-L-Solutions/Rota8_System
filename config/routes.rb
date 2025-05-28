@@ -1,33 +1,28 @@
 Rails.application.routes.draw do
-  devise_for :usuarios, path: '', path_names: {
-    sign_in: 'login',
-    sign_out: 'logout',
-    sign_up: 'register'
+  devise_for :usuarios, controllers: {
+    sessions: 'usuarios/sessions'
   }
   
-  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
+  root 'dashboard#index'
   
-  # Root route
-  root "dashboard#index"
+  get 'dashboard', to: 'dashboard#index'
   
-  # Dashboard
-  get "dashboard", to: "dashboard#index"
-  
-  # Resources
   resources :usuarios
-  resources :pontos do
-    resources :mesas, except: [:index]
-  end
-  resources :mesas, only: [:index, :show]
+  resources :pontos
+  resources :rotas
+  resources :viagens
+  resources :ocorrencias
   resources :checkins
   resources :despesas
-  resources :ocorrencia
+  resources :mesas
   
-  # Routes (Rotas)
-  resources :routes, controller: 'routes', as: 'routes'
-  
-  # Trips (Viagens)
-  resources :trips, controller: 'trips', as: 'trips'
+  # API routes
+  namespace :api do
+    namespace :v1 do
+      resources :pontos, only: [:index, :show]
+      resources :viagens, only: [:index, :show]
+    end
+  end
   
   # Health check
   get "up" => "rails/health#show", as: :rails_health_check

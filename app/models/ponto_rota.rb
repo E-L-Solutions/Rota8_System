@@ -2,5 +2,7 @@ class PontoRota < ApplicationRecord
   belongs_to :rota
   belongs_to :ponto
 
-  validates :sequencia, presence: true, numericality: { only_integer: true }
+  validates :sequencia, presence: true, uniqueness: { scope: :rota_id }
+
+  scope :ordenados, -> { order(:sequencia) }
 end

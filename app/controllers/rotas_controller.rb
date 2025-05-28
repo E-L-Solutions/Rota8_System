@@ -1,0 +1,64 @@
+class RotasController < ApplicationController
+  before_action :authenticate_usuario!
+  before_action :set_rota, only: %i[ show edit update destroy ]
+
+  def index
+    @rotas = Rota.includes(:pontos).order(:nome_rota)
+  end
+
+  def show
+    @pontos_ordenados = @rota.pontos_ordenados
+  end
+
+  def new
+    @rota = Rota.new
+  end
+
+  def edit
+  end
+
+  def create
+    @rota = Rota.new(rota_params)
+
+    respond_to do |format|
+      if @rota.save
+        format.html { redirect_to @rota, notice: "Rota foi criada com sucesso." }
+        format.json { render :show, status: :created, location: @rota }
+      else
+        format.html { render :new, status: :unprocessable_entity }
+        format.json { render json: @rota.errors, status: :unprocessable_entity }
+      end
+    end
+  end
+
+  def update
+    respond_to do |format|
+      if @rota.update(rota_params)
+        format.html { redirect_to @rota, notice: "Rota foi atualizada com sucesso." }
+        format.json { render :show, status: :ok, location: @rota }
+      else
+        format.html { render :edit, status: :unprocessable_entity }
+        format.json { render json: @rota.errors, status: :unprocessable_entity }
+      end
+    end
+  end
+
+  def destroy
+    @rota.destroy!
+
+    respond_to do |format|
+      format.html { redirect_to rotas_path, status: :see_other, notice: "Rota foi excluída com sucesso." }
+      format.json { head :no_content }
+    end
+  end
+
+  private
+
+  def set_rota
+    @rota = Rota.find(params.expect(:id))
+  end
+
+  def rota_params
+    params.expect(rota: [ :nome_rota ])
+  end
+end

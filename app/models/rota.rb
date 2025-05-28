@@ -5,11 +5,15 @@ class Rota < ApplicationRecord
   has_many :pontos, through: :pontos_rotas
   has_many :viagens, dependent: :destroy
   
-  validates :nome_rota, presence: true, length: { minimum: 3 }
+  validates :nome_rota, presence: true, length: { minimum: 2, maximum: 100 }
   
-  scope :ativas, -> { joins(:viagens).where(viagens: { status: 'ativa' }) }
+  scope :ativas, -> { joins(:viagens).where(viagens: { status: 'ativa' }).distinct }
   
-  def pontos_ordenados
-    pontos.joins(:pontos_rotas).order('pontos_rotas.sequencia')
+  def total_pontos
+    pontos.count
+  end
+  
+  def viagens_ativas
+    viagens.where(status: 'ativa')
   end
 end

@@ -1,9 +1,9 @@
-<%= form_with(model: mesa, class: "contents") do |form| %>
+<%= form_with(model: mesa, class: "space-y-6") do |form| %>
   <% if mesa.errors.any? %>
-    <div id="error_explanation" class="bg-red-50 text-red-500 px-3 py-2 font-medium rounded-md mt-3">
-      <h2><%= pluralize(mesa.errors.count, "error") %> prohibited this mesa from being saved:</h2>
+    <div id="error_explanation" class="bg-red-50 text-red-500 px-4 py-3 rounded-md mb-6">
+      <h2 class="text-lg font-medium"><%= pluralize(mesa.errors.count, "erro") %> impediram que esta mesa fosse salva:</h2>
 
-      <ul class="list-disc ml-6">
+      <ul class="list-disc ml-6 mt-2">
         <% mesa.errors.each do |error| %>
           <li><%= error.full_message %></li>
         <% end %>
@@ -11,22 +11,37 @@
     </div>
   <% end %>
 
-  <div class="my-5">
-    <%= form.label :identificacao %>
-    <%= form.text_field :identificacao, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": mesa.errors[:identificacao].none?, "border-red-400 focus:outline-red-600": mesa.errors[:identificacao].any?}] %>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div>
+      <%= form.label :numero_mesa, "Número da Mesa", class: "block text-sm font-medium text-gray-700" %>
+      <%= form.number_field :numero_mesa, class: "mt-1 focus:ring-blue-500 focus:border-blue-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" %>
+    </div>
+
+    <div>
+      <%= form.label :localizacao, "Localização", class: "block text-sm font-medium text-gray-700" %>
+      <%= form.text_field :localizacao, class: "mt-1 focus:ring-blue-500 focus:border-blue-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" %>
+    </div>
+
+    <div>
+      <%= form.label :status, class: "block text-sm font-medium text-gray-700" %>
+      <%= form.select :status, 
+          [["Ativo", "Ativo"], ["Inativo", "Inativo"], ["Manutenção", "Manutenção"]], 
+          { include_blank: "Selecione o status" }, 
+          class: "mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md" %>
+    </div>
+
+    <div>
+      <%= form.label :ponto_id, "Ponto", class: "block text-sm font-medium text-gray-700" %>
+      <%= form.collection_select :ponto_id, Ponto.all, :id, :nome_cliente, { include_blank: "Selecione o ponto" }, class: "mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md" %>
+    </div>
   </div>
 
-  <div class="my-5">
-    <%= form.label :estado %>
-    <%= form.text_field :estado, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": mesa.errors[:estado].none?, "border-red-400 focus:outline-red-600": mesa.errors[:estado].any?}] %>
+  <div>
+    <%= form.label :notas, class: "block text-sm font-medium text-gray-700" %>
+    <%= form.text_area :notas, rows: 4, class: "mt-1 focus:ring-blue-500 focus:border-blue-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" %>
   </div>
 
-  <div class="my-5">
-    <%= form.label :ponto_id %>
-    <%= form.text_field :ponto_id, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": mesa.errors[:ponto_id].none?, "border-red-400 focus:outline-red-600": mesa.errors[:ponto_id].any?}] %>
-  </div>
-
-  <div class="inline">
-    <%= form.submit class: "w-full sm:w-auto rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white inline-block font-medium cursor-pointer" %>
+  <div class="flex justify-end">
+    <%= form.submit class: "ml-3 inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" %>
   </div>
 <% end %>

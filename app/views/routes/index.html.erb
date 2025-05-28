@@ -1,114 +1,125 @@
-<!-- app/views/routes/index.html.erb -->
 <div class="space-y-6" data-controller="routes">
   <div class="flex justify-between items-center">
     <div>
-      <h1 class="text-3xl font-bold gradient-text">Rotas</h1>
-      <p class="text-gray-500 mt-1">Gerencie as rotas de coleta e atribua funcionários</p>
+      <h1 class="text-2xl font-bold text-gray-900">Rotas</h1>
+      <p class="text-gray-600 mt-1">Gerencie as rotas de coleta</p>
     </div>
-    <button 
-      data-action="routes#openNewRouteModal" 
-      class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md shadow-sm hover:shadow-lg transition-all duration-300 flex items-center"
-    >
+    <%= link_to new_rota_path, class: "bg-emerald-600 hover:bg-emerald-700 text-white hover:shadow-glow transition-all duration-300 px-4 py-2 rounded-md flex items-center" do %>
       <%= lucide_icon "plus", class: "mr-2 h-4 w-4" %>
       Nova Rota
-    </button>
+    <% end %>
   </div>
 
   <div class="flex items-center space-x-2">
     <div class="relative flex-1">
-      <%= lucide_icon "search", class: "absolute left-2.5 top-2.5 h-4 w-4 text-gray-400" %>
+      <%= lucide_icon "search", class: "absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" %>
       <input 
         type="text" 
-        placeholder="Buscar por nome ou região..." 
-        class="w-full pl-8 pr-3 py-2 border border-emerald-100 focus:border-emerald-300 focus:ring focus:ring-emerald-200 focus:ring-opacity-50 rounded-md"
+        placeholder="Buscar por nome da rota..." 
+        class="pl-8 w-full border border-emerald-100 focus:border-emerald-300 rounded-md py-2 px-3"
         data-routes-target="searchInput"
         data-action="input->routes#search"
       >
     </div>
-    <select 
-      class="w-[180px] appearance-none pl-3 pr-8 py-2 border border-emerald-100 focus:border-emerald-300 focus:ring focus:ring-emerald-200 focus:ring-opacity-50 rounded-md bg-white"
-      data-routes-target="statusFilter"
-      data-action="change->routes#filter"
-    >
-      <option value="all">Todas</option>
-      <option value="active">Ativas</option>
-      <option value="inactive">Inativas</option>
-    </select>
   </div>
 
-  <div class="bg-white">
-    <div class="px-4 sm:px-6 lg:px-8">
-      <div class="sm:flex sm:items-center">
-        <div class="sm:flex-auto">
-          <h1 class="text-base font-semibold leading-6 text-gray-900">Rotas</h1>
-          <p class="mt-2 text-sm text-gray-700">Lista de todas as rotas cadastradas no sistema.</p>
-        </div>
-        <div class="mt-4 sm:ml-16 sm:mt-0 sm:flex-none">
-          <%= link_to "Nova Rota", new_route_path, class: "block rounded-md bg-indigo-600 px-3 py-2 text-center text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %>
-        </div>
-      </div>
-
-      <div class="mt-6">
-        <%= form_with url: routes_path, method: :get, local: true, class: "flex gap-4" do |form| %>
-          <%= form.text_field :search, placeholder: "Buscar rotas...", value: params[:search], class: "block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" %>
-          <%= form.submit "Buscar", class: "rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50" %>
-        <% end %>
-      </div>
-
-      <div class="mt-8 flow-root">
-        <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
-          <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
-            <table class="min-w-full divide-y divide-gray-300">
-              <thead>
-                <tr>
-                  <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-0">Nome da Rota</th>
-                  <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Pontos</th>
-                  <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Viagens</th>
-                  <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Criada em</th>
-                  <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-0">
-                    <span class="sr-only">Ações</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-gray-200">
-                <% @routes.each do |route| %>
-                  <tr>
-                    <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-0">
-                      <%= link_to route[:name], route_path(route), class: "text-indigo-600 hover:text-indigo-900" %>
-                    </td>
-                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                      <%= route[:point_count] %> pontos
-                    </td>
-                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                      <%= route[:trip_count] %> viagens
-                    </td>
-                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                      <%= route[:created_at].strftime("%d/%m/%Y") %>
-                    </td>
-                    <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-0">
-                      <%= link_to "Ver", route_path(route), class: "text-indigo-600 hover:text-indigo-900 mr-4" %>
-                      <%= link_to "Editar", edit_route_path(route), class: "text-indigo-600 hover:text-indigo-900 mr-4" %>
-                      <%= link_to "Excluir", route_path(route), method: :delete, 
-                          confirm: "Tem certeza?", 
-                          class: "text-red-600 hover:text-red-900" %>
-                    </td>
-                  </tr>
-                <% end %>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
+  <div class="bg-white rounded-lg shadow-soft overflow-hidden border">
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gradient-to-r from-emerald-50 to-emerald-100">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nome da Rota</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pontos</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Criada em</th>
+            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200" data-routes-target="tableBody">
+          <% @rotas.each do |rota| %>
+            <tr class="hover:bg-gray-50 transition-colors">
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900"><%= rota.nome_rota %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <%= rota.pontos_rotas.count %> pontos
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <%= rota.created_at.strftime("%d/%m/%Y") %>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                <div class="flex justify-end space-x-2">
+                  <%= link_to rota_path(rota), 
+                      class: "text-emerald-600 hover:text-emerald-900",
+                      title: "Visualizar" do %>
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                    </svg>
+                  <% end %>
+                  <%= link_to edit_rota_path(rota), 
+                      class: "text-blue-600 hover:text-blue-900",
+                      title: "Editar" do %>
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                    </svg>
+                  <% end %>
+                  <%= link_to rota_path(rota), 
+                      method: :delete,
+                      data: { confirm: "Tem certeza que deseja excluir esta rota?" },
+                      class: "text-red-600 hover:text-red-900",
+                      title: "Excluir" do %>
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                    </svg>
+                  <% end %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
     </div>
-  </div>
-
-  <!-- Modal de Nova Rota -->
-  <div data-routes-target="newRouteModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-    <!-- Conteúdo do modal -->
-  </div>
-
-  <!-- Modal de Mapa -->
-  <div data-routes-target="mapModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-    <!-- Conteúdo do modal -->
+    
+    <% if @rotas.empty? %>
+      <div class="text-center py-12">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path>
+        </svg>
+        <h3 class="mt-2 text-sm font-medium text-gray-900">Nenhuma rota encontrada</h3>
+        <p class="mt-1 text-sm text-gray-500">Comece criando uma nova rota.</p>
+        <div class="mt-6">
+          <%= link_to new_rota_path, 
+            class: "inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-emerald-600 hover:bg-emerald-700" do %>
+            <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+            </svg>
+            Nova Rota
+          <% end %>
+        </div>
+      </div>
+    <% end %>
   </div>
 </div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.querySelector('[data-routes-target="searchInput"]');
+    const tableRows = document.querySelectorAll('[data-routes-target="tableBody"] tr');
+    
+    function filterTable() {
+      const searchTerm = searchInput.value.toLowerCase();
+      
+      tableRows.forEach(row => {
+        const nome = row.querySelector('td:first-child').textContent.toLowerCase();
+        
+        if (nome.includes(searchTerm)) {
+          row.style.display = '';
+        } else {
+          row.style.display = 'none';
+        }
+      });
+    }
+    
+    if (searchInput) {
+      searchInput.addEventListener('input', filterTable);
+    }
+  });
+</script>

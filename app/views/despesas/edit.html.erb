@@ -1,10 +1,16 @@
-<% content_for :title, "Editing despesa" %>
+<% content_for :title, "Editar Despesa" %>
 
 <div class="md:w-2/3 w-full">
-  <h1 class="font-bold text-4xl">Editing despesa</h1>
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="font-bold text-4xl">Editar Despesa</h1>
+  </div>
 
-  <%= render "form", despesa: @despesa %>
+  <div class="bg-white shadow overflow-hidden sm:rounded-lg p-6">
+    <%= render "form", despesa: @despesa %>
+  </div>
 
-  <%= link_to "Show this despesa", @despesa, class: "w-full sm:w-auto text-center mt-2 sm:mt-0 sm:ml-2 rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
-  <%= link_to "Back to despesas", despesas_path, class: "w-full sm:w-auto text-center mt-2 sm:mt-0 sm:ml-2 rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
+  <div class="mt-6 flex flex-wrap gap-2">
+    <%= link_to "Ver esta despesa", @despesa, class: "rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
+    <%= link_to "Voltar para despesas", despesas_path, class: "rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
+  </div>
 </div>
