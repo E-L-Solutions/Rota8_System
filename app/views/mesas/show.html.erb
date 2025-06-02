@@ -8,8 +8,8 @@
   <div class="flex items-center justify-between mb-6">
     <h1 class="font-bold text-4xl">Detalhes da Mesa</h1>
     <div class="flex space-x-2">
-      <%= link_to "Editar", edit_mesa_path(@mesa), class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium" %>
-      <%= link_to "Voltar", mesas_path, class: "rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 font-medium" %>
+      <%= link_to "Editar", "/mesas/#{@mesa.id}/edit", class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium" %>
+      <%= link_to "Voltar", "/mesas", class: "rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 font-medium" %>
     </div>
   </div>
 
@@ -36,11 +36,23 @@
             </span>
           </dd>
         </div>
-        <div class="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-          <dt class="text-sm font-medium text-gray-500">Ponto</dt>
-          <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2"><%= @mesa.ponto_id %></dd>
-        </div>
+        <% if @mesa.respond_to?(:situacao) && @mesa.situacao.present? %>
+          <div class="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+            <dt class="text-sm font-medium text-gray-500">Situação</dt>
+            <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+              <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full <%= @mesa.situacao_cor %>">
+                <%= @mesa.situacao_texto %>
+              </span>
+            </dd>
+          </div>
+        <% end %>
         <div class="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+          <dt class="text-sm font-medium text-gray-500">Ponto</dt>
+          <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+            <%= @mesa.ponto&.nome_cliente || "Ponto ##{@mesa.ponto_id}" %>
+          </dd>
+        </div>
+        <div class="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
           <dt class="text-sm font-medium text-gray-500">Notas</dt>
           <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2"><%= @mesa.notas || "Nenhuma nota adicional" %></dd>
         </div>
@@ -49,6 +61,12 @@
   </div>
 
   <div class="mt-6">
-    <%= button_to "Excluir esta mesa", @mesa, method: :delete, class: "rounded-md px-3.5 py-2.5 text-white bg-red-600 hover:bg-red-500 font-medium cursor-pointer", data: { turbo_confirm: "Tem certeza que deseja excluir esta mesa?" } %>
+    <%= link_to "Excluir esta mesa", "/mesas/#{@mesa.id}", 
+        method: :delete, 
+        class: "rounded-md px-3.5 py-2.5 text-white bg-red-600 hover:bg-red-500 font-medium cursor-pointer", 
+        data: { 
+          turbo_method: :delete,
+          turbo_confirm: "Tem certeza que deseja excluir esta mesa?" 
+        } %>
   </div>
 </div>

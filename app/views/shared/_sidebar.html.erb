@@ -5,46 +5,88 @@
   </div>
   <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
     <% 
-      is_admin = session[:user_role] == "admin"
-      
-      admin_links = [
-        { href: root_path, label: "Dashboard", icon: "home" },
-        { href: usuarios_path, label: "Usuários", icon: "users" },
-        { href: mesas_path, label: "Mesas de Sinuca", icon: "table-tennis" },
-        { href: rotas_path, label: "Rotas", icon: "map-pin" },
-        { href: viagens_path, label: "Viagens", icon: "calendar" },
-        { href: checkins_path, label: "Checkins", icon: "check-circle" },
-        { href: despesas_path, label: "Despesas", icon: "receipt" },
-        { href: ocorrencias_path, label: "Ocorrências", icon: "alert-triangle" },
-        { href: pontos_path, label: "Pontos", icon: "map-marker" },
-        { href: "#", label: "Relatórios", icon: "clipboard-list" },
-        { href: "#", label: "Notificações", icon: "bell" },
-        { href: "#", label: "Configurações", icon: "settings" }
-      ]
-      
-      employee_links = [
-        { href: root_path, label: "Dashboard", icon: "home" },
-        { href: viagens_path, label: "Minhas Viagens", icon: "calendar" },
-        { href: rotas_path, label: "Minhas Rotas", icon: "map-pin" },
-        { href: despesas_path, label: "Despesas", icon: "receipt" },
-        { href: ocorrencias_path, label: "Ocorrências", icon: "alert-triangle" },
-        { href: "#", label: "Configurações", icon: "settings" }
-      ]
-      
-      links = is_admin ? admin_links : employee_links
+      is_admin = current_usuario&.admin?
       current_path = request.path
+      
+      if is_admin
+        # Menu para Administradores
+        admin_links = [
+          { href: dashboard_path, label: "Dashboard", icon: "home" },
+          { href: usuarios_path, label: "Usuários", icon: "users" },
+          { href: mesas_path, label: "Mesas de Sinuca", icon: "table" },
+          { href: rotas_path, label: "Rotas", icon: "map" },
+          { href: viagens_path, label: "Viagens", icon: "calendar" },
+          { href: checkins_path, label: "Checkins", icon: "check-circle" },
+          { href: despesas_path, label: "Despesas", icon: "receipt" },
+          { href: ocorrencias_path, label: "Ocorrências", icon: "alert-triangle" },
+          { href: pontos_path, label: "Pontos", icon: "map-pin" }
+        ]
+        
+        links = admin_links
+      else
+        # Menu para Funcionários
+        funcionario_links = [
+          { href: funcionario_dashboard_path, label: "Minha Área", icon: "home" },
+          { href: funcionario_checkin_path, label: "Check-in", icon: "check-circle" },
+          { href: funcionario_nova_ocorrencia_path, label: "Registrar Ocorrência", icon: "alert-triangle" },
+          { href: funcionario_nova_despesa_path, label: "Registrar Despesa", icon: "receipt" }
+        ]
+        
+        links = funcionario_links
+      end
     %>
     
     <% links.each_with_index do |link, index| %>
-      <%= link_to link[:href], class: "sidebar-item flex items-center px-4 py-3 text-sm font-medium rounded-md transition-all #{current_path == link[:href] ? 'active-sidebar-item' : 'text-gray-700 hover:text-emerald-700'} animate-fade-in delay-#{index * 100}" do %>
-        <%= lucide_icon link[:icon], class: "mr-3 h-5 w-5 #{current_path == link[:href] ? 'text-white' : 'text-gray-500'}" %>
+      <%= link_to link[:href], class: "sidebar-item flex items-center px-4 py-3 text-sm font-medium rounded-md transition-all #{current_path == link[:href] ? 'bg-emerald-600 text-white' : 'text-gray-700 hover:text-emerald-700 hover:bg-emerald-50'}" do %>
+        <svg class="mr-3 h-5 w-5 <%= current_path == link[:href] ? 'text-white' : 'text-gray-500' %>" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <% case link[:icon] %>
+          <% when "home" %>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+          <% when "users" %>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+          <% when "table" %>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"></path>
+          <% when "map" %>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path>
+          <% when "calendar" %>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+          <% when "check-circle" %>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          <% when "receipt" %>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2zM10 8.5a.5.5 0 11-1 0 .5.5 0 011 0zm5 5a.5.5 0 11-1 0 .5.5 0 011 0z"></path>
+          <% when "alert-triangle" %>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+          <% when "map-pin" %>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+          <% end %>
+        </svg>
         <%= link[:label] %>
       <% end %>
     <% end %>
   </nav>
-  <div class="p-4 border-t">
-    <%= link_to logout_path, method: :delete, class: "flex items-center w-full px-4 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded-md hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-colors" do %>
-      <%= lucide_icon "log-out", class: "mr-2 h-4 w-4" %>
+  
+  <!-- Seção do usuário logado -->
+  <div class="p-4 border-t bg-gray-50">
+    <div class="flex items-center mb-3">
+      <div class="flex-shrink-0">
+        <div class="w-8 h-8 bg-emerald-600 rounded-full flex items-center justify-center">
+          <svg class="h-4 w-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+          </svg>
+        </div>
+      </div>
+      <div class="ml-3">
+        <p class="text-sm font-medium text-gray-900"><%= current_usuario&.nome %></p>
+        <p class="text-xs text-gray-500">
+          <%= current_usuario&.admin? ? "Administrador" : "Funcionário" %>
+        </p>
+      </div>
+    </div>
+    
+    <%= link_to destroy_usuario_session_path, method: :delete, class: "flex items-center w-full px-4 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded-md hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-colors" do %>
+      <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+      </svg>
       Sair
     <% end %>
   </div>

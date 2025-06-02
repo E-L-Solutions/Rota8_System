@@ -13,4 +13,12 @@ class ApplicationController < ActionController::Base
     devise_parameter_sanitizer.permit(:sign_up, keys: [:nome, :email, :telefone, :cargo])
     devise_parameter_sanitizer.permit(:account_update, keys: [:nome, :email, :telefone, :cargo])
   end
+
+  def after_sign_in_path_for(resource)
+    if resource.admin?
+      dashboard_path
+    else
+      funcionario_dashboard_path
+    end
+  end
 end

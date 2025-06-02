@@ -33,6 +33,7 @@
   </div>
 
   <div class="bg-white rounded-lg shadow-soft overflow-hidden border">
+  
     <div class="overflow-x-auto">
       <table class="min-w-full divide-y divide-gray-200">
         <thead class="bg-gradient-to-r from-emerald-50 to-emerald-100">
@@ -114,34 +115,69 @@
 </div>
 
 <script>
-  document.addEventListener('DOMContentLoaded', function() {
-    const searchInput = document.querySelector('[data-points-target="searchInput"]');
-    const statusFilter = document.querySelector('[data-points-target="statusFilter"]');
-    const tableRows = document.querySelectorAll('[data-points-target="tableBody"] tr');
+document.addEventListener('DOMContentLoaded', function() {
+  const searchInput = document.getElementById('searchInput');
+  const statusFilter = document.getElementById('statusFilter');
+  const filterStatus = document.getElementById('filterStatus');
+  const filterInfo = document.getElementById('filterInfo');
+  
+<%# Aplicando Filtros %>
+  function applyFilters() {
+    const searchTerm = searchInput.value.toLowerCase().trim();
+    const statusValue = statusFilter.value;
     
-    function filterTable() {
-      const searchTerm = searchInput.value.toLowerCase();
-      const statusValue = statusFilter.value;
+    
+    const rows = document.querySelectorAll('.user-row');
+    let visibleRows = 0;
+    
+    rows.forEach(row => {
+      const nome = row.dataset.nome.toLowerCase();
+      const email = row.dataset.email.toLowerCase();
+      const status = row.dataset.status;
       
-      tableRows.forEach(row => {
-        const nome = row.querySelector('td:first-child').textContent.toLowerCase();
-        const endereco = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
-        const status = row.dataset.status;
-        
-        const matchesSearch = nome.includes(searchTerm) || endereco.includes(searchTerm);
-        const matchesStatus = statusValue === 'all' || status === statusValue;
-        
-        if (matchesSearch && matchesStatus) {
-          row.style.display = '';
-        } else {
-          row.style.display = 'none';
-        }
-      });
-    }
+      const matchesSearch = !searchTerm || nome.includes(searchTerm) || email.includes(searchTerm);
+      const matchesStatus = statusValue === 'all' || status === statusValue;
+      
+      if (matchesSearch && matchesStatus) {
+        row.style.display = '';
+        visibleRows++;
+      } else {
+        row.style.display = 'none';
+      }
+    });
     
-    if (searchInput && statusFilter) {
-      searchInput.addEventListener('input', filterTable);
-      statusFilter.addEventListener('change', filterTable);
+    
+    const cards = document.querySelectorAll('.user-card');
+    let visibleCards = 0;
+    
+    cards.forEach(card => {
+      const nome = card.dataset.nome.toLowerCase();
+      const email = card.dataset.email.toLowerCase();
+      const status = card.dataset.status;
+      
+      const matchesSearch = !searchTerm || nome.includes(searchTerm) || email.includes(searchTerm);
+      const matchesStatus = statusValue === 'all' || status === statusValue;
+      
+      if (matchesSearch && matchesStatus) {
+        card.style.display = '';
+        visibleCards++;
+      } else {
+        card.style.display = 'none';
+      }
+    });
+    
+
+    if (searchTerm || statusValue !== 'all') {
+      filterStatus.style.display = 'block';
+      filterInfo.textContent = `Mostrando ${visibleRows} usuário(s) de ${rows.length} total.`;
+    } else {
+      filterStatus.style.display = 'none';
     }
-  });
+  }
+  
+  searchInput.addEventListener('input', applyFilters);
+  statusFilter.addEventListener('change', applyFilters);
+});
+
+
 </script>

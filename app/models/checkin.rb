@@ -2,29 +2,48 @@ class Checkin < ApplicationRecord
   belongs_to :viagem
   belongs_to :ponto
 
-  validates :hora_checkin, presence: true
+  validates :status, inclusion: { in: %w[pendente concluido cancelado], 
+                                 message: "deve ser pendente, concluido ou cancelado" }
+  validates :forma_pagamento, inclusion: { in: %w[dinheiro pix cartao transferencia], 
+                                          message: "deve ser dinheiro, pix, cartao ou transferencia" }
   validates :quantia_coletada, presence: true, numericality: { greater_than_or_equal_to: 0 }
-  validates :forma_pagamento, presence: true
-  validates :status, presence: true
 
-  enum status: {
-    pendente: 'pendente',
-    concluido: 'concluido',
-    cancelado: 'cancelado'
-  }
-
-  enum forma_pagamento: {
-    dinheiro: 'dinheiro',
-    pix: 'pix',
-    cartao: 'cartao',
-    transferencia: 'transferencia'
-  }
-
+  # Scopes para status (usando strings)
+  scope :pendentes, -> { where(status: 'pendente') }
   scope :concluidos, -> { where(status: 'concluido') }
-  scope :hoje, -> { where(hora_checkin: Date.current.beginning_of_day..Date.current.end_of_day) }
+  scope :cancelados, -> { where(status: 'cancelado') }
+  scope :hoje, -> { where(hora_checkin: Date.current.all_day) }
+  scope :este_mes, -> { where(hora_checkin: Date.current.beginning_of_month..Date.current.end_of_month) }
+  
+  def status_texto
+    case status
+    when 'pendente'
+      'Pendente'
+    when 'concluido'
+      'Concluído'
+    when 'cancelado'
+      'Cancelado'
+    else
+      'Indefinido'
+    end
+  end
+
+  def status_cor
+    case status
+    when 'pendente'
+      'text-yellow-600 bg-yellow-100'
+    when 'concluido'
+      'text-green-600 bg-green-100'
+    when 'cancelado'
+      'text-red-600 bg-red-100'
+    else
+      'text-gray-600 bg-gray-100'
+    end
+  end
 
   def duracao_checkin
     return nil unless hora_checkin && hora_checkout
-    ((hora_checkout - hora_checkin) / 1.hour).round(2)
+    
+    Time.zone.at(hora_checkout - hora_checkin).utc.strftime("%H:%M:%S")
   end
 end

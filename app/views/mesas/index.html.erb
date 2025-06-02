@@ -1,52 +1,112 @@
 <% content_for :title, "Mesas" %>
 
-<div class="w-full">
+<div class="bg-white rounded-lg shadow p-6">
   <% if notice.present? %>
-    <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md inline-block" id="notice"><%= notice %></p>
+    <div class="mb-4 p-4 bg-green-50 border border-green-200 rounded-md">
+      <p class="text-green-800"><%= notice %></p>
+    </div>
   <% end %>
 
-  <div class="flex justify-between items-center">
-    <h1 class="font-bold text-4xl">Mesas</h1>
-    <%= link_to "Nova mesa", new_mesa_path, class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white block font-medium" %>
+  <% if alert.present? %>
+    <div class="mb-4 p-4 bg-red-50 border border-red-200 rounded-md">
+      <p class="text-red-800"><%= alert %></p>
+    </div>
+  <% end %>
+
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold text-gray-900">Mesas</h1>
+    <a href="/mesas/new" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium">
+      Nova Mesa
+    </a>
   </div>
 
-  <div class="mt-8 overflow-hidden shadow ring-1 ring-black ring-opacity-5 sm:rounded-lg">
-    <table class="min-w-full divide-y divide-gray-300">
+  <!-- Filtros -->
+  <div class="mb-6 p-4 bg-gray-50 rounded-lg">
+    <form action="/mesas" method="get" class="flex gap-4 items-end">
+      <div>
+        <label for="status" class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+        <select name="status" id="status" class="border border-gray-300 rounded-md px-3 py-2 text-sm">
+          <option value="">Todos</option>
+          <option value="Ativo" <%= 'selected' if params[:status] == 'Ativo' %>>Ativo</option>
+          <option value="Inativo" <%= 'selected' if params[:status] == 'Inativo' %>>Inativo</option>
+        </select>
+      </div>
+      
+      <div>
+        <label for="ponto_id" class="block text-sm font-medium text-gray-700 mb-1">Ponto</label>
+        <select name="ponto_id" id="ponto_id" class="border border-gray-300 rounded-md px-3 py-2 text-sm">
+          <option value="">Todos os pontos</option>
+          <% (@pontos || []).each do |ponto| %>
+            <option value="<%= ponto.id %>" <%= 'selected' if params[:ponto_id] == ponto.id.to_s %>>
+              <%= ponto.nome_cliente %>
+            </option>
+          <% end %>
+        </select>
+      </div>
+      
+      <button type="submit" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-md text-sm font-medium">
+        Filtrar
+      </button>
+    </form>
+  </div>
+
+  <!-- Tabela -->
+  <div class="overflow-x-auto">
+    <table class="min-w-full divide-y divide-gray-200">
       <thead class="bg-gray-50">
         <tr>
-          <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900">Número</th>
-          <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Localização</th>
-          <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Status</th>
-          <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Ponto</th>
-          <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
-            <span class="sr-only">Ações</span>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            Número
+          </th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            Localização
+          </th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            Status
+          </th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            Ponto
+          </th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            Ações
           </th>
         </tr>
       </thead>
-      <tbody class="divide-y divide-gray-200 bg-white">
-        <% if @mesas.any? %>
+      <tbody class="bg-white divide-y divide-gray-200">
+        <% if @mesas&.any? %>
           <% @mesas.each do |mesa| %>
             <tr>
-              <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900"><%= mesa.numero_mesa %></td>
-              <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500"><%= mesa.localizacao %></td>
-              <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                <%= mesa.numero_mesa %>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <%= mesa.localizacao %>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
                 <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full <%= mesa.status == 'Ativo' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' %>">
                   <%= mesa.status %>
                 </span>
               </td>
-              <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500"><%= mesa.ponto_id %></td>
-              <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
-                <div class="flex justify-end space-x-2">
-                  <%= link_to "Ver", mesa, class: "text-blue-600 hover:text-blue-900" %>
-                  <%= link_to "Editar", edit_mesa_path(mesa), class: "text-blue-600 hover:text-blue-900" %>
-                  <%= button_to "Excluir", mesa, method: :delete, class: "text-red-600 hover:text-red-900 bg-transparent border-none cursor-pointer", data: { turbo_confirm: "Tem certeza?" } %>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <%= mesa.ponto&.nome_cliente || "Ponto ##{mesa.ponto_id}" %>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                <div class="flex space-x-2">
+                  <a href="/mesas/<%= mesa.id %>" class="text-blue-600 hover:text-blue-900">Ver</a>
+                  <a href="/mesas/<%= mesa.id %>/edit" class="text-blue-600 hover:text-blue-900">Editar</a>
+                  <a href="/mesas/<%= mesa.id %>" 
+                     data-turbo-method="delete" 
+                     data-turbo-confirm="Tem certeza?" 
+                     class="text-red-600 hover:text-red-900">Excluir</a>
                 </div>
               </td>
             </tr>
           <% end %>
         <% else %>
           <tr>
-            <td colspan="5" class="px-3 py-4 text-sm text-center text-gray-500">Nenhuma mesa encontrada.</td>
+            <td colspan="5" class="px-6 py-4 text-center text-sm text-gray-500">
+              Nenhuma mesa encontrada.
+            </td>
           </tr>
         <% end %>
       </tbody>

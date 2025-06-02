@@ -1,5 +1,6 @@
 class PontosController < ApplicationController
-  before_action :authenticate_usuario!
+  include Authorization
+  before_action :admin_required
   before_action :set_ponto, only: [:show, :edit, :update, :destroy]
   
   def index
@@ -7,11 +8,11 @@ class PontosController < ApplicationController
                    .order(:nome_cliente)
     
     @pontos = @pontos.where("nome_cliente ILIKE ?", "%#{params[:search]}%") if params[:search].present?
-    @pontos = @pontos.where(status: params[:status]) if params[:status].present?
+    # @pontos = @pontos.where(status: params[:status]) if params[:status].present?
   end
   
   def show
-    @mesas = @ponto.mesas.order(:numero_mesa)
+    # @mesas = @ponto.mesas.order(:numero_mesa)
   end
   
   def new

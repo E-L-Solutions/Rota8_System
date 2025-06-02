@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_05_28_020000) do
+ActiveRecord::Schema[8.0].define(version: 2025_05_31_220803) do
   create_table "checkins", force: :cascade do |t|
     t.integer "viagem_id", null: false
     t.integer "ponto_id", null: false
@@ -46,17 +46,18 @@ ActiveRecord::Schema[8.0].define(version: 2025_05_28_020000) do
     t.string "notas"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "situacao"
     t.index ["ponto_id"], name: "index_mesas_on_ponto_id"
   end
 
   create_table "ocorrencias", force: :cascade do |t|
     t.integer "viagem_id", null: false
-    t.string "tipo"
     t.datetime "hora_ocorrencia"
     t.string "descricao"
     t.string "caminho_anexo"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "tipo", default: 0
     t.index ["viagem_id"], name: "index_ocorrencias_on_viagem_id"
   end
 

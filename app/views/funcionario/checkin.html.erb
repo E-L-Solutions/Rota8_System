@@ -1,0 +1,59 @@
+<% content_for :title, "Fazer Check-in" %>
+
+<div class="min-h-screen bg-gray-50 py-6">
+  <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+    
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+      <div class="mb-6">
+        <h1 class="text-2xl font-bold text-gray-900">Fazer Check-in</h1>
+        <p class="text-gray-600 mt-1">Registre sua chegada ao ponto de coleta</p>
+      </div>
+
+      <%= form_with model: [@viagem, @checkin], url: funcionario_create_checkin_path(@viagem), local: true, class: "space-y-6" do |form| %>
+        <% if @checkin.errors.any? %>
+          <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
+            <h4 class="font-medium">Erro ao fazer check-in:</h4>
+            <ul class="mt-2 list-disc list-inside">
+              <% @checkin.errors.full_messages.each do |message| %>
+                <li><%= message %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+
+        <div>
+          <%= form.label :ponto_id, "Ponto de Coleta", class: "block text-sm font-medium text-gray-700 mb-2" %>
+          <%= form.select :ponto_id, options_from_collection_for_select(@pontos, :id, :nome_cliente, @checkin.ponto_id), 
+                          { prompt: "Selecione o ponto" }, 
+                          { class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" } %>
+        </div>
+
+        <div>
+          <%= form.label :quantia_coletada, "Quantia Coletada (R$)", class: "block text-sm font-medium text-gray-700 mb-2" %>
+          <%= form.number_field :quantia_coletada, step: 0.01, min: 0, 
+                                class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" %>
+        </div>
+
+        <div>
+          <%= form.label :forma_pagamento, "Forma de Pagamento", class: "block text-sm font-medium text-gray-700 mb-2" %>
+          <%= form.select :forma_pagamento, 
+                          [['Dinheiro', 'dinheiro'], ['PIX', 'pix'], ['Cartão', 'cartao'], ['Transferência', 'transferencia']], 
+                          { prompt: "Selecione a forma de pagamento" }, 
+                          { class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" } %>
+        </div>
+
+        <div>
+          <%= form.label :notas, "Observações", class: "block text-sm font-medium text-gray-700 mb-2" %>
+          <%= form.text_area :notas, rows: 3, 
+                             class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" %>
+        </div>
+
+        <div class="flex space-x-4">
+          <%= form.submit "Fazer Check-in", class: "flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200" %>
+          <%= link_to "Cancelar", funcionario_dashboard_path, class: "flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 font-medium py-2 px-4 rounded-lg text-center transition-colors duration-200" %>
+        </div>
+      <% end %>
+
+    </div>
+  </div>
+</div>
