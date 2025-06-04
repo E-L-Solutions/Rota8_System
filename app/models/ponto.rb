@@ -1,7 +1,7 @@
 class Ponto < ApplicationRecord
   has_many :mesas
   has_many :checkins
-  has_many :pontos_rotas
+  has_many :pontos_rotas, class_name: 'PontoRota'
   has_many :rotas, through: :pontos_rotas
 
   validates :nome_cliente, presence: true

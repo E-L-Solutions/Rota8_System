@@ -2,9 +2,9 @@ class Usuario < ApplicationRecord
  # Devise
  devise :database_authenticatable, :registerable, :recoverable, :rememberable, :validatable
 
- # Relacionamentos - comentados temporariamente para resolver o erro
- # has_many :usuario_viagens, class_name: "UsuarioViagem", foreign_key: :usuario_id, dependent: :destroy
- # has_many :viagens, through: :usuario_viagens
+ # Relacionamentos
+ has_many :usuarios_viagens, class_name: "UsuarioViagem", foreign_key: :usuario_id, dependent: :destroy
+ has_many :viagens, through: :usuarios_viagens
 
  # Validações
  validates :nome, presence: true

@@ -1,82 +1,239 @@
-<%= form_with(model: ponto, local: true, data: { turbo: false },class: "space-y-4") do |f| %>
-  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-    <div class="sm:col-span-2">
-      <%= f.label :nome_cliente, "Nome do Cliente", class: "block text-sm font-medium text-gray-700 mb-1" %>
-      <%= f.text_field :nome_cliente, 
-          autofocus: true,
-          placeholder: "Digite o nome do cliente",
-          class: "block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm" %>
+<%= form_with(model: ponto, local: true, data: { turbo: false }, class: "space-y-4") do |f| %>
+  <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <!-- Formulário à esquerda -->
+    <div class="space-y-4">
+      <div>
+        <%= f.label :nome_cliente, "Nome do Cliente", class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= f.text_field :nome_cliente, 
+            autofocus: true,
+            placeholder: "Digite o nome do cliente",
+            class: "block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm" %>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <%= f.label :cpf_cnpj, "CPF/CNPJ", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_field :cpf_cnpj, 
+              placeholder: "Digite o CPF ou CNPJ",
+              class: "block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm" %>
+        </div>
+
+        <div>
+          <%= f.label :telefone, "Telefone", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_field :telefone, 
+              placeholder: "Digite o telefone",
+              class: "block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm" %>
+        </div>
+      </div>
+
+      <div>
+        <%= f.label :endereco, "Endereço", class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <div class="flex space-x-2">
+          <%= f.text_field :endereco, 
+              placeholder: "Digite o endereço completo",
+              class: "flex-1 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm" %>
+          <button type="button" id="search-address" 
+                  class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            Buscar
+          </button>
+        </div>
+        <p class="mt-1 text-xs text-gray-500">Digite o endereço e clique em "Buscar" ou clique diretamente no mapa</p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <%= f.label :quantia_esperada, "Quantia Esperada (R$)", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.number_field :quantia_esperada, 
+              step: "0.01",
+              placeholder: "0,00",
+              class: "block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm" %>
+        </div>
+
+        <div>
+          <%= f.label :status, "Status", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.select :status, 
+              options_for_select([['Ativo', 'ativo'], ['Inativo', 'inativo'], ['Em Manutenção', 'manutencao']], ponto.status || 'ativo'), 
+              {}, 
+              { class: "block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm" } %>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <%= f.label :latitude, "Latitude", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_field :latitude, 
+              id: "latitude-input",
+              readonly: true,
+              value: params[:latitude] || ponto.latitude,
+              class: "block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm bg-gray-50 focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm" %>
+        </div>
+
+        <div>
+          <%= f.label :longitude, "Longitude", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_field :longitude, 
+              id: "longitude-input",
+              readonly: true,
+              value: params[:longitude] || ponto.longitude,
+              class: "block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm bg-gray-50 focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm" %>
+        </div>
+      </div>
+
+      <div>
+        <%= f.label :notas, "Notas", class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= f.text_area :notas, 
+            rows: 3,
+            placeholder: "Observações adicionais",
+            class: "block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm" %>
+      </div>
+
+      <div class="flex justify-end space-x-3 pt-4 border-t border-gray-200">
+        <%= link_to pontos_path, 
+            class: "px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500" do %>
+          Cancelar
+        <% end %>
+        <%= f.submit (ponto.new_record? ? "Criar Ponto" : "Atualizar Ponto"), 
+            class: "px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500" %>
+      </div>
     </div>
 
-    <div>
-      <%= f.label :cpf_cnpj, "CPF/CNPJ", class: "block text-sm font-medium text-gray-700 mb-1" %>
-      <%= f.text_field :cpf_cnpj, 
-          placeholder: "Digite o CPF ou CNPJ",
-          class: "block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm" %>
-    </div>
+    <!-- Mapa à direita -->
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Selecionar Localização no Mapa</label>
+        <div id="map" class="w-full h-full border border-gray-300 rounded-md shadow-sm relative"></div>
+        <p class="mt-1 text-xs text-gray-500">Clique no mapa para selecionar a localização do ponto</p>
+      </div>
 
-    <div>
-      <%= f.label :telefone, "Telefone", class: "block text-sm font-medium text-gray-700 mb-1" %>
-      <%= f.text_field :telefone, 
-          placeholder: "Digite o telefone",
-          class: "block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm" %>
+      <div class="bg-blue-50 border border-blue-200 rounded-md p-4">
+        <h4 class="text-sm font-medium text-blue-800 mb-2">Instruções:</h4>
+        <ul class="text-xs text-blue-700 space-y-1">
+          <li>• Clique no mapa para marcar a localização</li>
+          <li>• Digite um endereço e clique em "Buscar" para encontrar no mapa</li>
+          <li>• As coordenadas serão preenchidas automaticamente</li>
+          <li>• Você pode arrastar o marcador para ajustar a posição</li>
+        </ul>
+      </div>
     </div>
-
-    <div class="sm:col-span-2">
-      <%= f.label :endereco, "Endereço", class: "block text-sm font-medium text-gray-700 mb-1" %>
-      <%= f.text_field :endereco, 
-          placeholder: "Digite o endereço completo",
-          class: "block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm" %>
-    </div>
-
-    <div>
-      <%= f.label :quantia_esperada, "Quantia Esperada (R$)", class: "block text-sm font-medium text-gray-700 mb-1" %>
-      <%= f.number_field :quantia_esperada, 
-          step: "0.01",
-          placeholder: "0,00",
-          class: "block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm" %>
-    </div>
-
-    <div>
-      <%= f.label :status, "Status", class: "block text-sm font-medium text-gray-700 mb-1" %>
-      <%= f.select :status, 
-          options_for_select([
-            ['Ativo', 'ativo'],
-            ['Inativo', 'inativo']
-          ], ponto.status || 'ativo'), 
-          {}, 
-          { class: "block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm" } %>
-    </div>
-
-    <div>
-      <%= f.label :latitude, "Latitude", class: "block text-sm font-medium text-gray-700 mb-1" %>
-      <%= f.text_field :latitude, 
-          value: params[:latitude] || ponto.latitude,
-          class: "block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm" %>
-    </div>
-
-    <div>
-      <%= f.label :longitude, "Longitude", class: "block text-sm font-medium text-gray-700 mb-1" %>
-      <%= f.text_field :longitude, 
-          value: params[:longitude] || ponto.longitude,
-          class: "block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm" %>
-    </div>
-
-    <div class="sm:col-span-2">
-      <%= f.label :notas, "Notas", class: "block text-sm font-medium text-gray-700 mb-1" %>
-      <%= f.text_area :notas, 
-          rows: 3,
-          placeholder: "Observações adicionais",
-          class: "block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm" %>
-    </div>
-  </div>
-
-  <div class="flex justify-end space-x-3 pt-4 border-t border-gray-200">
-    <%= link_to pontos_path, 
-        class: "px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500" do %>
-      Cancelar
-    <% end %>
-    <%= f.submit (ponto.new_record? ? "Criar Ponto" : "Atualizar Ponto"), 
-        class: "px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500" %>
   </div>
 <% end %>
+
+<!-- Carregar Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+<!-- Carregar Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+
+<!-- Carregar Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+<!-- Carregar Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Coordenadas padrão (centro do Brasil)
+  const defaultLat = -14.2350;
+  const defaultLng = -51.9253;
+
+  // Tamanho fixo do mapa
+  const mapElement = document.getElementById('map');
+  mapElement.style.height = '400px'; // Tamanho fixo para o mapa
+  mapElement.style.width = '100%';
+
+  // Variáveis globais para o mapa e o marcador
+  let map, currentMarker;
+
+  // Função para inicializar o mapa
+  function initMap() {
+    // Obter coordenadas existentes ou usar padrão
+    const existingLat = document.getElementById('latitude-input').value;
+    const existingLng = document.getElementById('longitude-input').value;
+    
+    const initialLat = existingLat ? parseFloat(existingLat) : defaultLat;
+    const initialLng = existingLng ? parseFloat(existingLng) : defaultLng;
+
+    // Criar o mapa
+    map = L.map('map').setView([initialLat, initialLng], existingLat ? 15 : 5);
+
+    // Adicionar camada do mapa
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Chama invalidateSize uma vez para garantir que o mapa é renderizado corretamente
+    map.invalidateSize();
+
+    console.log("Mapa criado com sucesso!");
+
+    // Se já existem coordenadas, adicionar marcador
+    if (existingLat && existingLng) {
+      currentMarker = L.marker([initialLat, initialLng], {
+        draggable: true
+      }).addTo(map);
+
+      // Evento de arrastar o marcador
+      currentMarker.on('dragend', function(e) {
+        const position = e.target.getLatLng();
+        updateCoordinates(position.lat, position.lng);
+        reverseGeocode(position.lat, position.lng);
+      });
+    }
+
+    // Evento de clique no mapa
+    map.on('click', function(e) {
+      const lat = e.latlng.lat;
+      const lng = e.latlng.lng;
+
+      // Remover o marcador anterior, se houver
+      if (currentMarker) {
+        map.removeLayer(currentMarker);
+      }
+
+      // Adicionar novo marcador
+      currentMarker = L.marker([lat, lng], {
+        draggable: true
+      }).addTo(map);
+
+      // Atualizar as coordenadas ao arrastar o marcador
+      currentMarker.on('dragend', function(e) {
+        const position = e.target.getLatLng();
+        updateCoordinates(position.lat, position.lng);
+        reverseGeocode(position.lat, position.lng);
+      });
+
+      // Atualizar as coordenadas
+      updateCoordinates(lat, lng);
+
+      // Buscar o endereço das coordenadas
+      reverseGeocode(lat, lng);
+    });
+  }
+
+  // Função para atualizar as coordenadas nos campos de latitude e longitude
+  function updateCoordinates(lat, lng) {
+    document.getElementById('latitude-input').value = lat.toFixed(7);
+    document.getElementById('longitude-input').value = lng.toFixed(7);
+  }
+
+  // Função para buscar o endereço a partir das coordenadas
+  function reverseGeocode(lat, lng) {
+    fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`)
+      .then(response => response.json())
+      .then(data => {
+        if (data.display_name) {
+          const enderecoInput = document.getElementById('ponto_endereco');
+          if (enderecoInput && !enderecoInput.value.trim()) {
+            enderecoInput.value = data.display_name;
+          }
+        }
+      })
+      .catch(error => {
+        console.log('Erro ao buscar endereço:', error);
+      });
+  }
+
+  // Chama a função para inicializar o mapa automaticamente ao carregar a página
+  initMap();
+});
+</script>

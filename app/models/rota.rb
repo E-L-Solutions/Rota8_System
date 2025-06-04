@@ -1,7 +1,7 @@
 class Rota < ApplicationRecord
   self.table_name = 'rotas'
   
-  has_many :pontos_rotas, dependent: :destroy
+  has_many :pontos_rotas, class_name: 'PontoRota', dependent: :destroy
   has_many :pontos, through: :pontos_rotas
   has_many :viagens, dependent: :destroy
   
@@ -15,5 +15,9 @@ class Rota < ApplicationRecord
   
   def viagens_ativas
     viagens.where(status: 'ativa')
+  end
+  
+  def pontos_ordenados
+    pontos_rotas.includes(:ponto).order(:sequencia).map(&:ponto)
   end
 end

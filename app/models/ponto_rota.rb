@@ -1,4 +1,6 @@
 class PontoRota < ApplicationRecord
+  self.table_name = 'pontos_rotas'
+  
   belongs_to :rota
   belongs_to :ponto
 

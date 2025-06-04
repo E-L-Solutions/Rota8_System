@@ -2,7 +2,7 @@ class Viagem < ApplicationRecord
   self.table_name = "viagens"
 
   belongs_to :rota
-  has_many :usuarios_viagens
+  has_many :usuarios_viagens, class_name: 'UsuarioViagem', dependent: :destroy
   has_many :usuarios, through: :usuarios_viagens
   has_many :checkins
   has_many :ocorrencias
