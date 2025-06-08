@@ -19,7 +19,7 @@ gem "cssbundling-rails"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder"
 
-gem 'importmap-rails'
+gem "importmap-rails"
 
 
 # Ícones SVG para Rails [https://github.com/lucide-icons/lucide-rails]

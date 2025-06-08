@@ -4,7 +4,7 @@ class UsuarioViagem < ApplicationRecord
   belongs_to :usuario
   belongs_to :viagem
 
-  validates :papel, presence: true
+  # Validação para garantir que a data_entrada seja obrigatória
   validates :data_entrada, presence: true
 
   enum papel: {

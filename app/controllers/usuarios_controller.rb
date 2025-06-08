@@ -51,13 +51,26 @@ class UsuariosController < ApplicationController
 
  # DELETE /usuarios/1 or /usuarios/1.json
  def destroy
-   # Simplificando para resolver o problema imediato
-   @usuario.destroy
-   respond_to do |format|
-     format.html { redirect_to usuarios_url, notice: 'Usuário excluído com sucesso.' }
-     format.json { head :no_content }
-   end
- end
+  begin
+    # Primeiro, remover associações se existirem
+    if @usuario.respond_to?(:usuarios_viagens)
+      @usuario.usuarios_viagens.destroy_all
+    end
+    
+    # Depois excluir o usuário
+    @usuario.destroy
+    
+    respond_to do |format|
+      format.html { redirect_to usuarios_url, notice: 'Usuário excluído com sucesso.' }
+      format.json { head :no_content }
+    end
+  rescue => e
+    respond_to do |format|
+      format.html { redirect_to usuarios_url, alert: 'Erro ao excluir usuário. Verifique se não há dependências.' }
+      format.json { render json: { error: e.message }, status: :unprocessable_entity }
+    end
+  end
+end
 
  private
    # Use callbacks to share common setup or constraints between actions.

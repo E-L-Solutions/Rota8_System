@@ -1,58 +1,77 @@
 class PontosController < ApplicationController
-  include Authorization
-  before_action :admin_required
-  before_action :set_ponto, only: [:show, :edit, :update, :destroy]
-  
+  before_action :set_ponto, only: %i[ show edit update destroy ]
+
+  # GET /pontos or /pontos.json
   def index
-    @pontos = Ponto.includes(:mesas)
-                   .order(:nome_cliente)
-    
-    @pontos = @pontos.where("nome_cliente ILIKE ?", "%#{params[:search]}%") if params[:search].present?
-    # @pontos = @pontos.where(status: params[:status]) if params[:status].present?
+    @pontos = Ponto.all
   end
-  
+
+  # GET /pontos/1 or /pontos/1.json
   def show
-    # @mesas = @ponto.mesas.order(:numero_mesa)
   end
-  
+
+  # GET /pontos/new
   def new
     @ponto = Ponto.new
   end
-  
-  def create
-    @ponto = Ponto.new(ponto_params)
-    
-    if @ponto.save
-      redirect_to @ponto, notice: 'Ponto criado com sucesso.'
-    else
-      render :new, status: :unprocessable_entity
-    end
-  end
-  
+
+  # GET /pontos/1/edit
   def edit
   end
-  
-  def update
-    if @ponto.update(ponto_params)
-      redirect_to @ponto, notice: 'Ponto atualizado com sucesso.'
-    else
-      render :edit, status: :unprocessable_entity
+
+  # POST /pontos or /pontos.json
+  def create
+    @ponto = Ponto.new(ponto_params)
+
+    respond_to do |format|
+      if @ponto.save
+        format.html { redirect_to ponto_url(@ponto), notice: "Ponto foi criado com sucesso." }
+        format.json { render :show, status: :created, location: @ponto }
+      else
+        format.html { render :new, status: :unprocessable_entity }
+        format.json { render json: @ponto.errors, status: :unprocessable_entity }
+      end
     end
   end
-  
+
+  # PATCH/PUT /pontos/1 or /pontos/1.json
+  def update
+    respond_to do |format|
+      if @ponto.update(ponto_params)
+        format.html { redirect_to ponto_url(@ponto), notice: "Ponto foi atualizado com sucesso." }
+        format.json { render :show, status: :ok, location: @ponto }
+      else
+        format.html { render :edit, status: :unprocessable_entity }
+        format.json { render json: @ponto.errors, status: :unprocessable_entity }
+      end
+    end
+  end
+
+  # DELETE /pontos/1 or /pontos/1.json
   def destroy
-    @ponto.destroy
-    redirect_to pontos_path, notice: 'Ponto removido com sucesso.'
+    begin
+      if @ponto.has_active_dependencies?
+        redirect_to pontos_url, alert: 'Este ponto não pode ser excluído pois está sendo usado em viagens ativas.'
+        return
+      end
+      
+      @ponto.destroy!
+      redirect_to pontos_url, notice: 'Ponto foi excluído com sucesso.'
+    rescue ActiveRecord::InvalidForeignKey
+      redirect_to pontos_url, alert: 'Não foi possível excluir o ponto pois existem registros dependentes.'
+    rescue => e
+      redirect_to pontos_url, alert: 'Erro ao excluir ponto: ' + e.message
+    end
   end
-  
+
   private
-  
-  def set_ponto
-    @ponto = Ponto.find(params[:id])
-  end
-  
-  def ponto_params
-    params.require(:ponto).permit(:nome_cliente, :cpf_cnpj, :endereco, :telefone, 
-                                  :quantia_esperada, :status, :notas, :latitude, :longitude)
-  end
+    # Use callbacks to share common setup or constraints between actions.
+    def set_ponto
+      @ponto = Ponto.find(params[:id])
+    end
+
+    # Only allow a list of trusted parameters through.
+    def ponto_params
+      params.require(:ponto).permit(:nome, :latitude, :longitude)
+    end
 end

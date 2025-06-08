@@ -1,115 +1,416 @@
 <% content_for :title, "Mesas" %>
 
-<div class="bg-white rounded-lg shadow p-6">
-  <% if notice.present? %>
-    <div class="mb-4 p-4 bg-green-50 border border-green-200 rounded-md">
-      <p class="text-green-800"><%= notice %></p>
-    </div>
-  <% end %>
-
-  <% if alert.present? %>
-    <div class="mb-4 p-4 bg-red-50 border border-red-200 rounded-md">
-      <p class="text-red-800"><%= alert %></p>
-    </div>
-  <% end %>
-
-  <div class="flex justify-between items-center mb-6">
-    <h1 class="text-2xl font-bold text-gray-900">Mesas</h1>
-    <a href="/mesas/new" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium">
-      Nova Mesa
-    </a>
-  </div>
-
-  <!-- Filtros -->
-  <div class="mb-6 p-4 bg-gray-50 rounded-lg">
-    <form action="/mesas" method="get" class="flex gap-4 items-end">
-      <div>
-        <label for="status" class="block text-sm font-medium text-gray-700 mb-1">Status</label>
-        <select name="status" id="status" class="border border-gray-300 rounded-md px-3 py-2 text-sm">
-          <option value="">Todos</option>
-          <option value="Ativo" <%= 'selected' if params[:status] == 'Ativo' %>>Ativo</option>
-          <option value="Inativo" <%= 'selected' if params[:status] == 'Inativo' %>>Inativo</option>
-        </select>
-      </div>
-      
-      <div>
-        <label for="ponto_id" class="block text-sm font-medium text-gray-700 mb-1">Ponto</label>
-        <select name="ponto_id" id="ponto_id" class="border border-gray-300 rounded-md px-3 py-2 text-sm">
-          <option value="">Todos os pontos</option>
-          <% (@pontos || []).each do |ponto| %>
-            <option value="<%= ponto.id %>" <%= 'selected' if params[:ponto_id] == ponto.id.to_s %>>
-              <%= ponto.nome_cliente %>
-            </option>
-          <% end %>
-        </select>
-      </div>
-      
-      <button type="submit" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-md text-sm font-medium">
-        Filtrar
-      </button>
-    </form>
-  </div>
-
-  <!-- Tabela -->
-  <div class="overflow-x-auto">
-    <table class="min-w-full divide-y divide-gray-200">
-      <thead class="bg-gray-50">
-        <tr>
-          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-            Número
-          </th>
-          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-            Localização
-          </th>
-          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-            Status
-          </th>
-          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-            Ponto
-          </th>
-          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-            Ações
-          </th>
-        </tr>
-      </thead>
-      <tbody class="bg-white divide-y divide-gray-200">
-        <% if @mesas&.any? %>
-          <% @mesas.each do |mesa| %>
-            <tr>
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                <%= mesa.numero_mesa %>
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                <%= mesa.localizacao %>
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap">
-                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full <%= mesa.status == 'Ativo' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' %>">
-                  <%= mesa.status %>
-                </span>
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                <%= mesa.ponto&.nome_cliente || "Ponto ##{mesa.ponto_id}" %>
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                <div class="flex space-x-2">
-                  <a href="/mesas/<%= mesa.id %>" class="text-blue-600 hover:text-blue-900">Ver</a>
-                  <a href="/mesas/<%= mesa.id %>/edit" class="text-blue-600 hover:text-blue-900">Editar</a>
-                  <a href="/mesas/<%= mesa.id %>" 
-                     data-turbo-method="delete" 
-                     data-turbo-confirm="Tem certeza?" 
-                     class="text-red-600 hover:text-red-900">Excluir</a>
-                </div>
-              </td>
-            </tr>
-          <% end %>
-        <% else %>
-          <tr>
-            <td colspan="5" class="px-6 py-4 text-center text-sm text-gray-500">
-              Nenhuma mesa encontrada.
-            </td>
-          </tr>
+<div class="min-h-screen bg-gray-50 py-6">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    
+    <!-- Header -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+      <div class="flex justify-between items-center">
+        <div>
+          <h1 class="text-2xl font-bold text-gray-900">Mesas</h1>
+          <p class="text-gray-600 mt-1">Gerencie as mesas do sistema</p>
+        </div>
+        <%= link_to new_mesa_path, 
+          class: "inline-flex items-center px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-lg shadow-sm transition-colors" do %>
+          <svg class="mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+          </svg>
+          Nova Mesa
         <% end %>
-      </tbody>
-    </table>
+      </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+      <div class="flex flex-col sm:flex-row gap-4">
+        <div class="flex-1">
+          <input type="text" 
+                 id="searchInput"
+                 placeholder="Buscar por número da mesa..." 
+                 class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm">
+        </div>
+        <div class="sm:w-48">
+          <select id="statusFilter"
+                  class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm">
+            <option value="all">Todas as situações</option>
+            <option value="disponivel">Disponível</option>
+            <option value="alugada">Alugada</option>
+            <option value="em_manutencao">Em Manutenção</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status dos Filtros -->
+    <div id="filterStatus" class="bg-green-50 border border-green-200 rounded-lg p-3 text-sm mb-6" style="display: none;">
+      <span id="filterInfo"></span>
+    </div>
+
+    <!-- Tabs e Conteúdo -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+      <div class="flex border-b bg-gray-50">
+        <button id="tabTable" onclick="switchTab('table')"
+          class="flex-1 py-3 px-4 text-sm font-medium border-b-2 border-emerald-500 text-white bg-emerald-600 cursor-pointer">
+          <svg class="mr-2 h-4 w-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0V4a1 1 0 011-1h3M8 3v2m0 0V3m0 2h3m-3 0h3m0-2v2m0 0V3m0 2h3M8 3v2"></path>
+          </svg>
+          Tabela
+        </button>
+        <button id="tabCards" onclick="switchTab('cards')"
+          class="flex-1 py-3 px-4 text-sm font-medium text-gray-500 hover:text-gray-700 cursor-pointer">
+          <svg class="mr-2 h-4 w-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+          </svg>
+          Cards
+        </button>
+      </div>
+
+      <!-- Tabela -->
+      <div id="tableView" class="block">
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Número</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Localização</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Situação</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody" class="bg-white divide-y divide-gray-200">
+              <% @mesas.each do |mesa| %>
+                <tr class="hover:bg-gray-50 mesa-row" data-numero="<%= mesa.numero_mesa %>" data-situacao="<%= mesa.situacao %>">
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="flex items-center">
+                      <div class="flex-shrink-0 h-10 w-10">
+                        <div class="h-10 w-10 rounded-full bg-emerald-100 flex items-center justify-center">
+                          <span class="text-sm font-medium text-emerald-800">
+                            <%= mesa.numero_mesa %>
+                          </span>
+                        </div>
+                      </div>
+                      <div class="ml-3">
+                        <div class="text-sm font-medium text-gray-900">
+                          Mesa <%= mesa.numero_mesa %>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    <%= mesa.localizacao || 'Não informada' %>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full 
+                      <%= case mesa.situacao
+                          when 'disponivel' then 'bg-green-100 text-green-800'
+                          when 'alugada' then 'bg-blue-100 text-blue-800'
+                          when 'em_manutencao' then 'bg-amber-100 text-amber-800'
+                          else 'bg-gray-100 text-gray-800'
+                          end %>">
+                      <%= mesa.situacao_texto %>
+                    </span>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full 
+                      <%= mesa.status == 'ativo' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800' %>">
+                      <%= mesa.situacao_texto %>
+                    </span>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                    <div class="flex justify-end space-x-2">
+                      <%= link_to mesa_path(mesa), 
+                          class: "text-emerald-600 hover:text-emerald-900 p-1",
+                          title: "Visualizar" do %>
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                        </svg>
+                      <% end %>
+                      <%= link_to edit_mesa_path(mesa), 
+                          class: "text-blue-600 hover:text-blue-900 p-1",
+                          title: "Editar" do %>
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                        </svg>
+                      <% end %>
+                      <button onclick="openDeleteModal('<%= mesa_path(mesa) %>', 'Excluir mesa', 'Tem certeza que deseja excluir a mesa <%= mesa.numero_mesa %>? Esta ação não pode ser desfeita.')" 
+                          class="text-red-600 hover:text-red-900 p-1"
+                          title="Excluir">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+          
+          <% if @mesas.empty? %>
+            <div class="text-center py-12">
+              <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2 2v0"></path>
+              </svg>
+              <h3 class="mt-2 text-sm font-medium text-gray-900">Nenhuma mesa encontrada</h3>
+              <p class="mt-1 text-sm text-gray-500">Comece criando uma nova mesa.</p>
+              
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Cards -->
+      <div id="cardsView" class="hidden p-6">
+        <div id="cardContainer" class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <% @mesas.each do |mesa| %>
+            <div class="bg-white rounded-lg border border-gray-200 hover:shadow-md transition-shadow p-6 mesa-card" data-numero="<%= mesa.numero_mesa %>" data-situacao="<%= mesa.situacao %>">
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center">
+                  <div class="h-10 w-10 rounded-full bg-emerald-100 flex items-center justify-center">
+                    <span class="text-sm font-medium text-emerald-800">
+                      <%= mesa.numero_mesa %>
+                    </span>
+                  </div>
+                  <div class="ml-3">
+                    <h3 class="text-sm font-semibold text-gray-900">
+                      Mesa <%= mesa.numero_mesa %>
+                    </h3>
+                  </div>
+                </div>
+                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full <%= mesa.situacao_cor %>">
+                  <%= mesa.situacao_texto %>
+                </span>
+              </div>
+              
+              <div class="space-y-2 mb-4">
+                <p class="text-sm text-gray-600">
+                  <svg class="mr-2 h-4 w-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                  </svg>
+                  Localização: <%= mesa.localizacao || 'Não informada' %>
+                </p>
+                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full <%= mesa.status_cor %>">
+                  Status: <%= mesa.situacao_texto %>
+                </span>
+              </div>
+              
+              <div class="flex justify-end space-x-2 pt-4 border-t border-gray-100">
+                <%= link_to mesa_path(mesa), 
+                    class: "text-emerald-600 hover:text-emerald-900 p-1",
+                    title: "Visualizar" do %>
+                  <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                  </svg>
+                <% end %>
+                <%= link_to edit_mesa_path(mesa), 
+                    class: "text-blue-600 hover:text-blue-900 p-1",
+                    title: "Editar" do %>
+                  <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                  </svg>
+                <% end %>
+                <button onclick="openDeleteModal('<%= mesa_path(mesa) %>', 'Excluir mesa', 'Tem certeza que deseja excluir a mesa <%= mesa.numero_mesa %>? Esta ação não pode ser desfeita.')" 
+                    class="text-red-600 hover:text-red-900 p-1"
+                    title="Excluir">
+                  <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
   </div>
 </div>
+
+<!-- Modal de Confirmação de Exclusão -->
+<div id="deleteModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+  <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+    <div class="mt-3 text-center">
+      <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100">
+        <svg class="h-6 w-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.732-.833-2.464 0L4.35 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+        </svg>
+      </div>
+      <h3 class="text-lg leading-6 font-medium text-gray-900 mt-4" id="modal-title">Confirmar Exclusão</h3>
+      <div class="mt-2 px-7 py-3">
+        <p class="text-sm text-gray-500" id="modal-message">
+          Tem certeza que deseja excluir este item? Esta ação não pode ser desfeita.
+        </p>
+      </div>
+      <div class="items-center px-4 py-3">
+        <button id="confirmDelete" class="px-4 py-2 bg-red-500 text-white text-base font-medium rounded-md w-24 mr-2 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-300">
+          Excluir
+        </button>
+        <button id="cancelDelete" class="px-4 py-2 bg-gray-500 text-white text-base font-medium rounded-md w-24 hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-300">
+          Cancelar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Variável global para armazenar a URL de exclusão
+let deleteUrl = '';
+
+// Função para abrir o modal de confirmação
+function openDeleteModal(url, title = 'Confirmar Exclusão', message = 'Tem certeza que deseja excluir este item? Esta ação não pode ser desfeita.') {
+  deleteUrl = url;
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-message').textContent = message;
+  document.getElementById('deleteModal').classList.remove('hidden');
+}
+
+// Função para fechar o modal
+function closeDeleteModal() {
+  document.getElementById('deleteModal').classList.add('hidden');
+  deleteUrl = '';
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  const searchInput = document.getElementById('searchInput');
+  const statusFilter = document.getElementById('statusFilter');
+  const filterStatus = document.getElementById('filterStatus');
+  const filterInfo = document.getElementById('filterInfo');
+  
+  // Event listeners para o modal
+  const modal = document.getElementById('deleteModal');
+  const confirmBtn = document.getElementById('confirmDelete');
+  const cancelBtn = document.getElementById('cancelDelete');
+
+  // Confirmar exclusão
+  confirmBtn.addEventListener('click', function() {
+    if (deleteUrl) {
+      // Criar um formulário para enviar a requisição DELETE
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = deleteUrl;
+      
+      // Adicionar token CSRF
+      const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+      const csrfInput = document.createElement('input');
+      csrfInput.type = 'hidden';
+      csrfInput.name = 'authenticity_token';
+      csrfInput.value = csrfToken;
+      form.appendChild(csrfInput);
+      
+      // Adicionar método DELETE
+      const methodInput = document.createElement('input');
+      methodInput.type = 'hidden';
+      methodInput.name = '_method';
+      methodInput.value = 'delete';
+      form.appendChild(methodInput);
+      
+      // Adicionar ao DOM e submeter
+      document.body.appendChild(form);
+      form.submit();
+    }
+    closeDeleteModal();
+  });
+
+  // Cancelar exclusão
+  cancelBtn.addEventListener('click', closeDeleteModal);
+
+  // Fechar modal clicando fora dele
+  modal.addEventListener('click', function(e) {
+    if (e.target === modal) {
+      closeDeleteModal();
+    }
+  });
+
+  // Fechar modal com ESC
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+      closeDeleteModal();
+    }
+  });
+  
+  function applyFilters() {
+    const searchTerm = searchInput.value.toLowerCase().trim();
+    const statusValue = statusFilter.value;
+    
+    const rows = document.querySelectorAll('.mesa-row');
+    let visibleRows = 0;
+    
+    rows.forEach(row => {
+      const numero = row.dataset.numero.toLowerCase();
+      const situacao = row.dataset.situacao;
+      
+      const matchesSearch = !searchTerm || numero.includes(searchTerm);
+      const matchesStatus = statusValue === 'all' || situacao === statusValue;
+      
+      if (matchesSearch && matchesStatus) {
+        row.style.display = '';
+        visibleRows++;
+      } else {
+        row.style.display = 'none';
+      }
+    });
+    
+    const cards = document.querySelectorAll('.mesa-card');
+    let visibleCards = 0;
+    
+    cards.forEach(card => {
+      const numero = card.dataset.numero.toLowerCase();
+      const situacao = card.dataset.situacao;
+      
+      const matchesSearch = !searchTerm || numero.includes(searchTerm);
+      const matchesStatus = statusValue === 'all' || situacao === statusValue;
+      
+      if (matchesSearch && matchesStatus) {
+        card.style.display = '';
+        visibleCards++;
+      } else {
+        card.style.display = 'none';
+      }
+    });
+    
+    if (searchTerm || statusValue !== 'all') {
+      filterStatus.style.display = 'block';
+      filterInfo.textContent = `Mostrando ${visibleRows} mesa(s) de ${rows.length} total.`;
+    } else {
+      filterStatus.style.display = 'none';
+    }
+  }
+  
+  searchInput.addEventListener('input', applyFilters);
+  statusFilter.addEventListener('change', applyFilters);
+});
+
+function switchTab(tab) {
+  const tableView = document.getElementById('tableView');
+  const cardsView = document.getElementById('cardsView');
+  const tabTable = document.getElementById('tabTable');
+  const tabCards = document.getElementById('tabCards');
+  
+  if (tab === 'table') {
+    tableView.classList.remove('hidden');
+    tableView.classList.add('block');
+    cardsView.classList.remove('block');
+    cardsView.classList.add('hidden');
+    
+    tabTable.classList.add('border-b-2', 'border-emerald-500', 'text-white','bg-emerald-600');
+    tabTable.classList.remove('text-gray-500');
+    tabCards.classList.remove('border-b-2', 'border-emerald-500', 'text-white','bg-emerald-600');
+    tabCards.classList.add('text-gray-500');
+  } else {
+    cardsView.classList.remove('hidden');
+    cardsView.classList.add('block');
+    tableView.classList.remove('block');
+    tableView.classList.add('hidden');
+    
+    tabCards.classList.add('border-b-2', 'border-emerald-500', 'text-white','bg-emerald-600');
+    tabCards.classList.remove('text-gray-500');
+    tabTable.classList.remove('border-b-2', 'border-emerald-500', 'text-white','bg-emerald-600');
+    tabTable.classList.add('text-gray-500');
+  }
+}
+</script>

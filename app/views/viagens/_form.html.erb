@@ -1,4 +1,4 @@
-<%= form_with(model: viagem, url: viagem.persisted? ? viagem_path(viagem) : viagens_path, local: true, class: "space-y-6") do |f| %>
+<%= form_with(model: viagem, local: true, class: "space-y-6") do |form| %>
   <% if viagem.errors.any? %>
     <div class="rounded-md bg-red-50 p-4">
       <div class="flex">
@@ -12,7 +12,7 @@
             <%= pluralize(viagem.errors.count, "erro") %> impediram que esta viagem fosse salva:
           </h3>
           <div class="mt-2 text-sm text-red-700">
-            <ul class="list-disc pl-5 space-y-1">
+            <ul role="list" class="list-disc space-y-1 pl-5">
               <% viagem.errors.full_messages.each do |message| %>
                 <li><%= message %></li>
               <% end %>
@@ -23,134 +23,104 @@
     </div>
   <% end %>
 
-  <div class="bg-white shadow rounded-lg">
-    <div class="px-4 py-5 sm:p-6">
-      <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Informações da Viagem</h3>
-      
-      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
-        <div>
-          <%= f.label :rota_id, "Rota", class: "block text-sm font-medium text-gray-700" %>
-          <%= f.select :rota_id, 
-              options_from_collection_for_select(@rotas, :id, :nome_rota, viagem.rota_id),
-              { prompt: "Selecione uma rota" },
-              { class: "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm" } %>
-        </div>
+  <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+    <div>
+      <%= form.label :rota_id, "Rota", class: "block text-sm font-medium leading-6 text-gray-900" %>
+      <div class="mt-2">
+        <%= form.select :rota_id, 
+            options_from_collection_for_select(Rota.all, :id, :nome_rota, viagem.rota_id), 
+            { prompt: 'Selecione uma rota' },
+            { 
+              class: "block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6",
+              id: "rota_select"
+            } %>
+      </div>
+    </div>
 
-        <div>
-          <%= f.label :data_inicio, "Data de Início", class: "block text-sm font-medium text-gray-700" %>
-          <%= f.datetime_local_field :data_inicio, 
-              class: "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm" %>
-        </div>
-
-        <div>
-          <%= f.label :status, "Status", class: "block text-sm font-medium text-gray-700" %>
-          <%= f.select :status, 
-              [
-                ['Planejada', 'planejada'],
-                ['Em Andamento', 'em_andamento'],
-                ['Concluída', 'concluida'],
-                ['Cancelada', 'cancelada']
-              ],
-              { selected: viagem.status },
-              { class: "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm" } %>
-        </div>
+    <div>
+      <%= form.label :data_inicio, "Data de Início", class: "block text-sm font-medium leading-6 text-gray-900" %>
+      <div class="mt-2">
+        <%= form.datetime_local_field :data_inicio, 
+            class: "block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" %>
       </div>
     </div>
   </div>
 
-  <!-- Seção de Usuários -->
-  <div class="bg-white shadow rounded-lg">
-    <div class="px-4 py-5 sm:p-6">
-      <div class="flex justify-between items-center mb-4">
-        <h3 class="text-lg leading-6 font-medium text-gray-900">Usuários da Viagem</h3>
-        <button type="button" id="add-usuario" class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500">
-          <svg class="-ml-0.5 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-          </svg>
-          Adicionar Usuário
-        </button>
-      </div>
-      
-      <div id="usuarios-container" class="space-y-4">
-        <% if viagem.usuarios_viagens.any? %>
-          <% viagem.usuarios_viagens.each_with_index do |usuario_viagem, index| %>
-            <div class="flex items-center space-x-4 usuario-item border border-gray-200 rounded-lg p-4">
-              <div class="flex-1">
-                <select name="viagem[usuarios_attributes][<%= index %>][usuario_id]" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm">
-                  <option value="">Selecione um usuário</option>
-                  <% @usuarios.each do |usuario| %>
-                    <option value="<%= usuario.id %>" <%= 'selected' if usuario.id == usuario_viagem.usuario_id %>>
-                      <%= usuario.nome %> (<%= usuario.tipo_usuario.humanize %>)
-                    </option>
-                  <% end %>
-                </select>
-              </div>
-              <div class="flex-1">
-                <select name="viagem[usuarios_attributes][<%= index %>][papel]" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm">
-                  <option value="">Selecione o papel</option>
-                  <option value="motorista" <%= 'selected' if usuario_viagem.papel == 'motorista' %>>Motorista</option>
-                  <option value="cobrador" <%= 'selected' if usuario_viagem.papel == 'cobrador' %>>Cobrador</option>
-                  <option value="supervisor" <%= 'selected' if usuario_viagem.papel == 'supervisor' %>>Supervisor</option>
-                </select>
-              </div>
-              <button type="button" class="remove-usuario text-red-600 hover:text-red-800">
-                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                </svg>
-              </button>
-            </div>
-          <% end %>
-        <% end %>
+  <div>
+    <%= form.label :status, "Status", class: "block text-sm font-medium leading-6 text-gray-900" %>
+    <div class="mt-2">
+      <%= form.select :status, 
+          [['Planejada', 'planejada'], ['Em Andamento', 'em_andamento'], ['Concluída', 'concluida'], ['Cancelada', 'cancelada']], 
+          { prompt: 'Selecione o status' },
+          { class: "block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" } %>
+    </div>
+  </div>
+
+  <!-- Preview da Rota Selecionada -->
+  <div id="rota_preview" class="hidden">
+    <h3 class="text-lg font-medium leading-6 text-gray-900 mb-4">Pontos da Rota</h3>
+    <div class="bg-gray-50 rounded-lg p-4">
+      <div id="pontos_lista" class="space-y-2">
+        <!-- Pontos serão carregados aqui via JavaScript -->
       </div>
     </div>
   </div>
 
   <div class="flex justify-end space-x-3">
-    <%= link_to "Cancelar", viagens_path, class: "bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500" %>
-    <%= f.submit viagem.persisted? ? "Atualizar Viagem" : "Criar Viagem", class: "ml-3 inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500" %>
+    <%= link_to 'Cancelar', viagens_path, 
+        class: "rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50" %>
+    <%= form.submit "Salvar Viagem", 
+        class: "rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %>
   </div>
 <% end %>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-  let usuarioIndex = <%= viagem.usuarios_viagens.count %>;
-  
-  document.getElementById('add-usuario').addEventListener('click', function() {
-    const container = document.getElementById('usuarios-container');
-    const newUsuarioHtml = `
-      <div class="flex items-center space-x-4 usuario-item border border-gray-200 rounded-lg p-4">
-        <div class="flex-1">
-          <select name="viagem[usuarios_attributes][${usuarioIndex}][usuario_id]" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm">
-            <option value="">Selecione um usuário</option>
-            <% @usuarios.each do |usuario| %>
-              <option value="<%= usuario.id %>"><%= usuario.nome %> (<%= usuario.tipo_usuario.humanize %>)</option>
-            <% end %>
-          </select>
-        </div>
-        <div class="flex-1">
-          <select name="viagem[usuarios_attributes][${usuarioIndex}][papel]" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm">
-            <option value="">Selecione o papel</option>
-            <option value="motorista">Motorista</option>
-            <option value="cobrador">Cobrador</option>
-            <option value="supervisor">Supervisor</option>
-          </select>
-        </div>
-        <button type="button" class="remove-usuario text-red-600 hover:text-red-800">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-          </svg>
-        </button>
-      </div>
-    `;
+  const rotaSelect = document.getElementById('rota_select');
+  const rotaPreview = document.getElementById('rota_preview');
+  const pontosLista = document.getElementById('pontos_lista');
+
+  rotaSelect.addEventListener('change', function() {
+    const rotaId = this.value;
     
-    container.insertAdjacentHTML('beforeend', newUsuarioHtml);
-    usuarioIndex++;
-  });
-  
-  document.addEventListener('click', function(e) {
-    if (e.target.closest('.remove-usuario')) {
-      e.target.closest('.usuario-item').remove();
+    if (rotaId) {
+      fetch(`/rotas/${rotaId}/show_details`)
+        .then(response => response.json())
+        .then(data => {
+          pontosLista.innerHTML = '';
+          
+          if (data.pontos && data.pontos.length > 0) {
+            data.pontos.forEach((ponto, index) => {
+              const pontoDiv = document.createElement('div');
+              pontoDiv.className = 'flex items-center space-x-3 p-2 bg-white rounded border';
+              pontoDiv.innerHTML = `
+                <span class="flex-shrink-0 w-6 h-6 bg-indigo-600 text-white rounded-full flex items-center justify-center text-xs font-medium">
+                  ${index + 1}
+                </span>
+                <div class="flex-1">
+                  <p class="text-sm font-medium text-gray-900">${ponto.nome}</p>
+                  <p class="text-xs text-gray-500">${ponto.endereco}</p>
+                </div>
+              `;
+              pontosLista.appendChild(pontoDiv);
+            });
+            rotaPreview.classList.remove('hidden');
+          } else {
+            rotaPreview.classList.add('hidden');
+          }
+        })
+        .catch(error => {
+          console.error('Erro ao carregar detalhes da rota:', error);
+          rotaPreview.classList.add('hidden');
+        });
+    } else {
+      rotaPreview.classList.add('hidden');
     }
   });
+
+  // Carregar preview se já houver uma rota selecionada
+  if (rotaSelect.value) {
+    rotaSelect.dispatchEvent(new Event('change'));
+  }
 });
 </script>

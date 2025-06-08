@@ -1,72 +1,97 @@
 <% content_for :title, "Detalhes da Mesa" %>
 
-<div class="md:w-2/3 w-full">
-  <% if notice.present? %>
-    <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md inline-block" id="notice"><%= notice %></p>
-  <% end %>
-
-  <div class="flex items-center justify-between mb-6">
-    <h1 class="font-bold text-4xl">Detalhes da Mesa</h1>
-    <div class="flex space-x-2">
-      <%= link_to "Editar", "/mesas/#{@mesa.id}/edit", class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium" %>
-      <%= link_to "Voltar", "/mesas", class: "rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 font-medium" %>
-    </div>
+<div class="max-w-2xl mx-auto">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-900">Mesa #<%= @mesa.numero_mesa %></h1>
+    <p class="text-gray-600 mt-1">Detalhes da mesa</p>
   </div>
 
-  <div class="bg-white shadow overflow-hidden sm:rounded-lg">
-    <div class="px-4 py-5 sm:px-6">
-      <h3 class="text-lg leading-6 font-medium text-gray-900">Informações da Mesa</h3>
-      <p class="mt-1 max-w-2xl text-sm text-gray-500">Detalhes completos da mesa.</p>
+  <% if notice.present? %>
+    <div class="mb-6 bg-green-50 border-l-4 border-green-400 p-4">
+      <div class="flex">
+        <div class="flex-shrink-0">
+          <svg class="h-5 w-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+        </div>
+        <div class="ml-3">
+          <p class="text-sm text-green-700"><%= notice %></p>
+        </div>
+      </div>
     </div>
-    <div class="border-t border-gray-200">
-      <dl>
-        <div class="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-          <dt class="text-sm font-medium text-gray-500">Número da Mesa</dt>
-          <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2"><%= @mesa.numero_mesa %></dd>
+  <% end %>
+
+  <div class="bg-white shadow rounded-lg overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-200">
+      <div class="flex items-center">
+        <div class="h-12 w-12 rounded-full bg-emerald-100 flex items-center justify-center">
+          <svg class="h-6 w-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+          </svg>
         </div>
-        <div class="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-          <dt class="text-sm font-medium text-gray-500">Localização</dt>
-          <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2"><%= @mesa.localizacao %></dd>
+        <div class="ml-4">
+          <h3 class="text-lg font-medium text-gray-900">Mesa #<%= @mesa.numero_mesa %></h3>
+          <p class="text-sm text-gray-500"><%= @mesa.localizacao %></p>
         </div>
-        <div class="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-          <dt class="text-sm font-medium text-gray-500">Status</dt>
-          <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full <%= @mesa.status == 'Ativo' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' %>">
-              <%= @mesa.status %>
+      </div>
+    </div>
+
+    <div class="px-6 py-4 space-y-4">
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Número da Mesa</dt>
+        <dd class="mt-1 text-sm text-gray-900"><%= @mesa.numero_mesa %></dd>
+      </div>
+
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Localização</dt>
+        <dd class="mt-1 text-sm text-gray-900"><%= @mesa.localizacao %></dd>
+      </div>
+
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Status</dt>
+        <dd class="mt-1">
+          <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full <%= @mesa.status == 'Ativo' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' %>">
+            <%= @mesa.status %>
+          </span>
+        </dd>
+      </div>
+
+      <% if @mesa.respond_to?(:situacao) && @mesa.situacao.present? %>
+        <div>
+          <dt class="text-sm font-medium text-gray-500">Situação</dt>
+          <dd class="mt-1">
+            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full <%= @mesa.situacao_cor %>">
+              <%= @mesa.situacao_texto %>
             </span>
           </dd>
         </div>
-        <% if @mesa.respond_to?(:situacao) && @mesa.situacao.present? %>
-          <div class="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-            <dt class="text-sm font-medium text-gray-500">Situação</dt>
-            <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-              <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full <%= @mesa.situacao_cor %>">
-                <%= @mesa.situacao_texto %>
-              </span>
-            </dd>
-          </div>
-        <% end %>
-        <div class="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-          <dt class="text-sm font-medium text-gray-500">Ponto</dt>
-          <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-            <%= @mesa.ponto&.nome_cliente || "Ponto ##{@mesa.ponto_id}" %>
-          </dd>
-        </div>
-        <div class="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-          <dt class="text-sm font-medium text-gray-500">Notas</dt>
-          <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2"><%= @mesa.notas || "Nenhuma nota adicional" %></dd>
-        </div>
-      </dl>
-    </div>
-  </div>
+      <% end %>
 
-  <div class="mt-6">
-    <%= link_to "Excluir esta mesa", "/mesas/#{@mesa.id}", 
-        method: :delete, 
-        class: "rounded-md px-3.5 py-2.5 text-white bg-red-600 hover:bg-red-500 font-medium cursor-pointer", 
-        data: { 
-          turbo_method: :delete,
-          turbo_confirm: "Tem certeza que deseja excluir esta mesa?" 
-        } %>
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Ponto</dt>
+        <dd class="mt-1 text-sm text-gray-900">
+          <%= @mesa.ponto&.nome_cliente || "Ponto ##{@mesa.ponto_id}" %>
+        </dd>
+      </div>
+
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Notas</dt>
+        <dd class="mt-1 text-sm text-gray-900">
+          <%= @mesa.notas.present? ? @mesa.notas : "Nenhuma nota adicional" %>
+        </dd>
+      </div>
+    </div>
+
+    <div class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex justify-end space-x-3">
+      <%= link_to mesas_path, 
+          class: "px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50" do %>
+        Voltar
+      <% end %>
+      <%= link_to edit_mesa_path(@mesa), 
+          class: "px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700" do %>
+        Editar
+      <% end %>
+      
+    </div>
   </div>
 </div>

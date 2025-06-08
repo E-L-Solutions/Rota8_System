@@ -7,10 +7,13 @@
     <%= csp_meta_tag %>
     
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
-    <%= javascript_include_tag "application", "data-turbo-track": "reload" %>
-   
-    <!-- Tailwind CSS CDN como fallback -->
+
+
     <script src="https://cdn.tailwindcss.com"></script>
+
+   <%= javascript_importmap_tags %>
+<%= stylesheet_link_tag "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css", crossorigin: "" %>
+
     
    
   </head>
@@ -18,22 +21,22 @@
   <body class="bg-gray-50">
     <% if usuario_signed_in? %>
       <div class="flex h-screen">
-        <!-- Sidebar -->
+      
         <div class="w-64 bg-white shadow-lg flex flex-col">
-        <!-- Logo -->
+        
         <div class="flex items-center h-16 px-6 ball-6">
           <div class="w-full flex justify-center items-center space-x-2">
             <div style="width: 32px; height: 32px; min-width: 32px; min-height: 32px; position: relative;">
-              <!-- Base da mesa de sinuca -->
+            
               <div class="absolute inset-0 rounded-md bg-emerald-700 shadow-md"></div>
 
-              <!-- Bola 8 -->
+             
               <div class="absolute rounded-full bg-black flex items-center justify-center"
                   style="width: 60%; height: 60%; top: 20%; left: 20%; transform: translate(0, 0);">
                 <span class="text-white font-bold text-[9.6px]">8</span>
               </div>
 
-              <!-- Bola colorida -->
+           
               <div class="absolute top-1 right-1 w-1/4 h-1/4 rounded-full bg-yellow-400"></div>
             </div>
 
@@ -123,7 +126,7 @@
             <% end %>
           </nav>
 
-          <!-- User Info & Logout -->
+          <!-- User Info -->
           <div class="p-4 border-t border-gray-200">
             <button onclick="openLogoutModal()" class="w-full flex items-center justify-center px-3 py-2 text-sm font-medium text-red-600 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition-colors cursor-pointer">
               <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -136,7 +139,7 @@
         
         <!-- Main content -->
         <div class="content-wrapper flex-1 flex flex-col overflow-hidden">
-          <!-- Header -->
+         
           <header class="bg-white shadow-sm border-b border-gray-200">
             <div class="px-6 py-4">
               <div class="flex items-center justify-between">
@@ -166,17 +169,17 @@
         </div>
       </div>
 
-      <!-- Logout Modal -->
+      
       <div id="logoutModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
-        <!-- Background overlay with opacity -->
+    
         <div class="fixed inset-0 bg-black bg-opacity-50 transition-opacity" onclick="closeLogoutModal()"></div>
         
-        <!-- Modal container -->
+        
         <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-          <!-- This element is to trick the browser into centering the modal contents. -->
+      
           <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
           
-          <!-- Modal panel -->
+          
           <div class="relative inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
             <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
               <div class="sm:flex sm:items-start">
@@ -198,7 +201,7 @@
               </div>
             </div>
             
-            <!-- Modal buttons -->
+            
             <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
               <%= form_with url: destroy_usuario_session_path, method: :delete, data: { turbo: false },local: true, class: "inline w-full sm:w-auto" do |form| %>
                 <%= form.submit "Sim, sair", class: "mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 btn-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm transition-colors duration-200 cursor-pointer" %>
@@ -213,7 +216,7 @@
       </div>
 
     <% else %>
-      <!-- Layout para páginas de login -->
+
       <div class="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
         <%= yield %>
       </div>
@@ -225,7 +228,7 @@
         modal.classList.remove('hidden');
         document.body.classList.add('overflow-hidden');
         
-        // Add animation
+        
         setTimeout(() => {
           modal.querySelector('.bg-black').classList.add('opacity-50');
           modal.querySelector('.bg-white').classList.add('scale-100');
@@ -238,14 +241,14 @@
         document.body.classList.remove('overflow-hidden');
       }
 
-      // Close modal with Escape key
+      
       document.addEventListener('keydown', function(event) {
         if (event.key === 'Escape') {
           closeLogoutModal();
         }
       });
 
-      // Prevent closing modal when clicking inside it
+      
       document.addEventListener('DOMContentLoaded', function() {
         const modal = document.getElementById('logoutModal');
         if (modal) {
@@ -255,7 +258,7 @@
         }
       });
 
-      // Update current date and time
+   
       function updateDateTime() {
         const now = new Date();
         const options = { 
@@ -271,9 +274,55 @@
         }
       }
 
-      // Update time every minute
+    
       updateDateTime();
       setInterval(updateDateTime, 60000);
     </script>
   </body>
 </html>
+
+<!-- Primeiro carregue o Leaflet normalmente -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+<!-- Agora só depois disso inicialize o mapa -->
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    if (typeof L === "undefined") {
+      console.error("Leaflet ainda não carregado");
+      return;
+    }
+
+    const defaultLat = -14.2350;
+    const defaultLng = -51.9253;
+    const latInput = document.getElementById("latitude-input");
+    const lngInput = document.getElementById("longitude-input");
+
+    const lat = parseFloat(latInput?.value) || defaultLat;
+    const lng = parseFloat(lngInput?.value) || defaultLng;
+    const zoom = (latInput?.value && lngInput?.value) ? 15 : 5;
+
+    const map = L.map("map").setView([lat, lng], zoom);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(map);
+
+    const marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+
+    marker.on("dragend", function (e) {
+      const position = marker.getLatLng();
+      latInput.value = position.lat.toFixed(7);
+      lngInput.value = position.lng.toFixed(7);
+    });
+
+    map.on("click", function (e) {
+      const { lat, lng } = e.latlng;
+      marker.setLatLng([lat, lng]);
+      latInput.value = lat.toFixed(7);
+      lngInput.value = lng.toFixed(7);
+    });
+
+    setTimeout(() => map.invalidateSize(), 100);
+  });
+</script>
+

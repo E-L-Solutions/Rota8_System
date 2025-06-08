@@ -1,117 +1,422 @@
 <% content_for :title, "Viagens" %>
 
-<div class="bg-white rounded-lg shadow p-6">
-  <% if notice.present? %>
-    <div class="mb-4 p-4 bg-green-50 border border-green-200 rounded-md">
-      <p class="text-green-800"><%= notice %></p>
-    </div>
-  <% end %>
-
-  <% if alert.present? %>
-    <div class="mb-4 p-4 bg-red-50 border border-red-200 rounded-md">
-      <p class="text-red-800"><%= alert %></p>
-    </div>
-  <% end %>
-
-  <div class="flex justify-between items-center mb-6">
-    <h1 class="text-2xl font-bold text-gray-900">Viagens</h1>
-    <% if current_usuario.admin? %>
-      <%= link_to "Nova Viagem", "/viagens/new", class: "bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium" %>
-    <% end %>
-  </div>
-
-  <!-- Filtros -->
-  <div class="mb-6 p-4 bg-gray-50 rounded-lg">
-    <%= form_with url: "/viagens", method: :get, local: true, class: "flex gap-4 items-end flex-wrap" do |form| %>
-      <div>
-        <label for="search" class="block text-sm font-medium text-gray-700 mb-1">Buscar</label>
-        <%= form.text_field :search, placeholder: "Buscar por rota...", value: params[:search], class: "border border-gray-300 rounded-md px-3 py-2 text-sm" %>
+<div class="min-h-screen bg-gray-50 py-6">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    
+    <!-- Header -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+      <div class="flex justify-between items-center">
+        <div>
+          <h1 class="text-2xl font-bold text-gray-900">Viagens</h1>
+          <p class="text-gray-600 mt-1">Gerencie as viagens do sistema</p>
+        </div>
+        <% if current_usuario.admin? %>
+          <%= link_to "/viagens/new", class: "inline-flex items-center px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-lg shadow-sm transition-colors" do %>
+            <svg class="mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+            </svg>
+            Nova Viagem
+          <% end %>
+        <% end %>
       </div>
-      
-      <div>
-        <label for="status" class="block text-sm font-medium text-gray-700 mb-1">Status</label>
-        <%= form.select :status, options_for_select([
-          ['Todos os status', ''],
-          ['Planejada', 'planejada'],
-          ['Em andamento', 'em_andamento'],
-          ['Concluída', 'concluida'],
-          ['Cancelada', 'cancelada']
-        ], params[:status]), {}, { class: "border border-gray-300 rounded-md px-3 py-2 text-sm" } %>
-      </div>
-      
-      <button type="submit" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-md text-sm font-medium">
-        Filtrar
-      </button>
-    <% end %>
-  </div>
+    </div>
 
-  <!-- Tabela -->
-  <div class="overflow-x-auto">
-    <table class="min-w-full divide-y divide-gray-200">
-      <thead class="bg-gray-50">
-        <tr>
-          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-            Rota
-          </th>
-          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-            Data Início
-          </th>
-          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-            Status
-          </th>
-          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-            Funcionários
-          </th>
-          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-            Ações
-          </th>
-        </tr>
-      </thead>
-      <tbody class="bg-white divide-y divide-gray-200">
-        <% if @viagens&.any? %>
-          <% @viagens.each do |viagem| %>
-            <tr>
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                <%= viagem.rota&.nome_rota || "Rota não definida" %>
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                <%= viagem.data_inicio&.strftime("%d/%m/%Y %H:%M") %>
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap">
-                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full <%= viagem.status_cor %>">
-                  <%= viagem.status_texto %>
-                </span>
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+    <!-- Filtros -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+      <div class="flex flex-col sm:flex-row gap-4">
+        <div class="flex-1">
+          <input type="text" 
+                 id="searchInput"
+                 placeholder="Buscar por rota ou funcionários..." 
+                 class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm">
+        </div>
+        <div class="sm:w-48">
+          <select id="statusFilter"
+                  class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm">
+            <option value="all">Todos os status</option>
+            <option value="planejada">Planejada</option>
+            <option value="em_andamento">Em andamento</option>
+            <option value="concluida">Concluída</option>
+            <option value="cancelada">Cancelada</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status dos Filtros -->
+    <div id="filterStatus" class="bg-green-50 border border-green-200 rounded-lg p-3 text-sm mb-6" style="display: none;">
+      <span id="filterInfo"></span>
+    </div>
+
+    <!-- Tabs e Conteúdo -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+      <div class="flex border-b bg-gray-50">
+        <button id="tabTable" onclick="switchTab('table')"
+          class="flex-1 py-3 px-4 text-sm font-medium border-b-2 border-emerald-500 text-white bg-emerald-600 cursor-pointer">
+          <svg class="mr-2 h-4 w-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0V4a1 1 0 011-1h3M8 3v2m0 0V3m0 2h3m-3 0h3m0-2v2m0 0V3m0 2h3M8 3v2"></path>
+          </svg>
+          Tabela
+        </button>
+        <button id="tabCards" onclick="switchTab('cards')"
+          class="flex-1 py-3 px-4 text-sm font-medium text-gray-500 hover:text-gray-700 cursor-pointer">
+          <svg class="mr-2 h-4 w-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+          </svg>
+          Cards
+        </button>
+      </div>
+
+      <!-- Tabela -->
+      <div id="tableView" class="block">
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rota</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Data Início</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Funcionários</th>
+                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody" class="bg-white divide-y divide-gray-200">
+              <% @viagens.each do |viagem| %>
                 <% 
-                  # Workaround para evitar o uso direto da associação
                   funcionarios = Usuario.joins("INNER JOIN usuarios_viagens ON usuarios.id = usuarios_viagens.usuario_id")
                                        .where("usuarios_viagens.viagem_id = ?", viagem.id)
                                        .pluck(:nome)
                 %>
-                <%= funcionarios.join(", ") if funcionarios.any? %>
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                <div class="flex space-x-2">
-                  <%= link_to "Ver", "/viagens/#{viagem.id}", class: "text-blue-600 hover:text-blue-900" %>
-                  <% if current_usuario.admin? %>
-                    <%= link_to "Editar", "/viagens/#{viagem.id}/edit", class: "text-blue-600 hover:text-blue-900" %>
-                    <%= link_to "Excluir", "/viagens/#{viagem.id}", 
-                        data: { turbo_method: :delete, turbo_confirm: "Tem certeza?" }, 
-                        class: "text-red-600 hover:text-red-900" %>
+                <tr class="hover:bg-gray-50 viagem-row" 
+                    data-rota="<%= viagem.rota&.nome_rota || '' %>" 
+                    data-funcionarios="<%= funcionarios.join(', ') %>"
+                    data-status="<%= viagem.status %>">
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="flex items-center">
+                      <div class="flex-shrink-0 h-10 w-10">
+                        <div class="h-10 w-10 rounded-full bg-emerald-100 flex items-center justify-center">
+                          <svg class="h-5 w-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path>
+                          </svg>
+                        </div>
+                      </div>
+                      <div class="ml-3">
+                        <div class="text-sm font-medium text-gray-900">
+                          <%= viagem.rota&.nome_rota || "Rota não definida" %>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    <%= viagem.data_inicio&.strftime("%d/%m/%Y %H:%M") %>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full <%= viagem.status_cor %>">
+                      <%= viagem.status_texto %>
+                    </span>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    <%= funcionarios.first(2).join(", ") if funcionarios.any? %>
+                    <% if funcionarios.count > 2 %>
+                      <span class="text-gray-400">e mais <%= funcionarios.count - 2 %></span>
+                    <% end %>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                    <div class="flex justify-end space-x-2">
+                      <%= link_to "/viagens/#{viagem.id}", class: "text-emerald-600 hover:text-emerald-900 p-1", title: "Visualizar" do %>
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                        </svg>
+                      <% end %>
+                      <% if current_usuario.admin? %>
+                        <%= link_to "/viagens/#{viagem.id}/edit", class: "text-blue-600 hover:text-blue-900 p-1", title: "Editar" do %>
+                          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                          </svg>
+                        <% end %>
+                        <button onclick="openDeleteModal('/viagens/<%= viagem.id %>', 'Excluir viagem', 'Tem certeza que deseja excluir esta viagem? Esta ação não pode ser desfeita.')" 
+                            class="text-red-600 hover:text-red-900 p-1"
+                            title="Excluir">
+                          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                          </svg>
+                        </button>
+                      <% end %>
+                    </div>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+          
+          <% if @viagens.empty? %>
+            <div class="text-center py-12">
+              <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path>
+              </svg>
+              <h3 class="mt-2 text-sm font-medium text-gray-900">Nenhuma viagem encontrada</h3>
+              <p class="mt-1 text-sm text-gray-500">Comece criando uma nova viagem.</p>
+              <% if current_usuario.admin? %>
+                <div class="mt-6">
+                  <%= link_to "/viagens/new", class: "inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-emerald-600 hover:bg-emerald-700" do %>
+                    <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    Nova Viagem
                   <% end %>
                 </div>
-              </td>
-            </tr>
+              <% end %>
+            </div>
           <% end %>
-        <% else %>
-          <tr>
-            <td colspan="5" class="px-6 py-4 text-center text-sm text-gray-500">
-              Nenhuma viagem encontrada.
-            </td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
+        </div>
+      </div>
+
+      <!-- Cards -->
+      <div id="cardsView" class="hidden p-6">
+        <div id="cardContainer" class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <% @viagens.each do |viagem| %>
+            <% 
+              funcionarios = Usuario.joins("INNER JOIN usuarios_viagens ON usuarios.id = usuarios_viagens.usuario_id")
+                                   .where("usuarios_viagens.viagem_id = ?", viagem.id)
+                                   .pluck(:nome)
+            %>
+            <div class="bg-white rounded-lg border border-gray-200 hover:shadow-md transition-shadow p-6 viagem-card"
+                 data-rota="<%= viagem.rota&.nome_rota || '' %>" 
+                 data-funcionarios="<%= funcionarios.join(', ') %>"
+                 data-status="<%= viagem.status %>">
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center">
+                  <div class="h-10 w-10 rounded-full bg-emerald-100 flex items-center justify-center">
+                    <svg class="h-5 w-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path>
+                    </svg>
+                  </div>
+                  <div class="ml-3">
+                    <h3 class="text-sm font-semibold text-gray-900"><%= viagem.rota&.nome_rota || "Rota não definida" %></h3>
+                  </div>
+                </div>
+                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full <%= viagem.status_cor %>">
+                  <%= viagem.status_texto %>
+                </span>
+              </div>
+              
+              <div class="space-y-2 mb-4">
+                <p class="text-sm text-gray-600">
+                  <svg class="mr-2 h-4 w-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                  </svg>
+                  <%= viagem.data_inicio&.strftime("%d/%m/%Y %H:%M") %>
+                </p>
+                <p class="text-sm text-gray-600">
+                  <svg class="mr-2 h-4 w-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                  </svg>
+                  <%= funcionarios.first(2).join(", ") if funcionarios.any? %>
+                  <% if funcionarios.count > 2 %>
+                    <span class="text-gray-400">e mais <%= funcionarios.count - 2 %></span>
+                  <% end %>
+                </p>
+              </div>
+              
+              <div class="flex justify-end space-x-2 pt-4 border-t border-gray-100">
+                <%= link_to "/viagens/#{viagem.id}", class: "text-emerald-600 hover:text-emerald-900 p-1", title: "Visualizar" do %>
+                  <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                  </svg>
+                <% end %>
+                <% if current_usuario.admin? %>
+                  <%= link_to "/viagens/#{viagem.id}/edit", class: "text-blue-600 hover:text-blue-900 p-1", title: "Editar" do %>
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                    </svg>
+                  <% end %>
+                  <button onclick="openDeleteModal('/viagens/<%= viagem.id %>', 'Excluir viagem', 'Tem certeza que deseja excluir esta viagem? Esta ação não pode ser desfeita.')" 
+                      class="text-red-600 hover:text-red-900 p-1"
+                      title="Excluir">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                    </svg>
+                  </button>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
   </div>
 </div>
+
+<!-- Modal de confirmação de exclusão -->
+<div id="deleteModal" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center hidden z-50">
+  <div class="bg-white p-6 rounded-lg shadow-lg w-1/3">
+    <h2 id="modalTitle" class="text-xl font-semibold text-center"></h2>
+    <p id="modalMessage" class="mt-4 text-gray-700 text-center"></p>
+    <div class="mt-6 flex justify-between">
+      <button onclick="closeDeleteModal()" class="px-4 py-2 bg-gray-300 text-gray-800 rounded-md">Cancelar</button>
+      <button id="confirmDelete" class="px-4 py-2 bg-red-600 text-white rounded-md">Excluir</button>
+    </div>
+  </div>
+</div>
+
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const searchInput = document.getElementById('searchInput');
+  const statusFilter = document.getElementById('statusFilter');
+  const filterStatus = document.getElementById('filterStatus');
+  const filterInfo = document.getElementById('filterInfo');
+  
+  function applyFilters() {
+    const searchTerm = searchInput.value.toLowerCase().trim();
+    const statusValue = statusFilter.value;
+    
+    const rows = document.querySelectorAll('.viagem-row');
+    let visibleRows = 0;
+    
+    rows.forEach(row => {
+      const rota = row.dataset.rota.toLowerCase();
+      const funcionarios = row.dataset.funcionarios.toLowerCase();
+      const status = row.dataset.status;
+      
+      const matchesSearch = !searchTerm || rota.includes(searchTerm) || funcionarios.includes(searchTerm);
+      const matchesStatus = statusValue === 'all' || status === statusValue;
+      
+      if (matchesSearch && matchesStatus) {
+        row.style.display = '';
+        visibleRows++;
+      } else {
+        row.style.display = 'none';
+      }
+    });
+    
+    const cards = document.querySelectorAll('.viagem-card');
+    let visibleCards = 0;
+    
+    cards.forEach(card => {
+      const rota = card.dataset.rota.toLowerCase();
+      const funcionarios = card.dataset.funcionarios.toLowerCase();
+      const status = card.dataset.status;
+      
+      const matchesSearch = !searchTerm || rota.includes(searchTerm) || funcionarios.includes(searchTerm);
+      const matchesStatus = statusValue === 'all' || status === statusValue;
+      
+      if (matchesSearch && matchesStatus) {
+        card.style.display = '';
+        visibleCards++;
+      } else {
+        card.style.display = 'none';
+      }
+    });
+    
+    if (searchTerm || statusValue !== 'all') {
+      filterStatus.style.display = 'block';
+      filterInfo.textContent = `Mostrando ${visibleRows} viagem(ns) de ${rows.length} total.`;
+    } else {
+      filterStatus.style.display = 'none';
+    }
+  }
+  
+  searchInput.addEventListener('input', applyFilters);
+  statusFilter.addEventListener('change', applyFilters);
+});
+
+
+// Função para alternar entre as abas de Tabela e Cards
+function switchTab(tab) {
+  const tableView = document.getElementById('tableView');
+  const cardsView = document.getElementById('cardsView');
+  const tabTable = document.getElementById('tabTable');
+  const tabCards = document.getElementById('tabCards');
+  
+  if (tab === 'table') {
+    tableView.classList.remove('hidden');
+    tableView.classList.add('block');
+    cardsView.classList.remove('block');
+    cardsView.classList.add('hidden');
+    
+    tabTable.classList.add('border-b-2', 'border-emerald-500', 'text-white','bg-emerald-600');
+    tabTable.classList.remove('text-gray-500');
+    tabCards.classList.remove('border-b-2', 'border-emerald-500', 'text-white','bg-emerald-600');
+    tabCards.classList.add('text-gray-500');
+  } else {
+    cardsView.classList.remove('hidden');
+    cardsView.classList.add('block');
+    tableView.classList.remove('block');
+    tableView.classList.add('hidden');
+    
+    tabCards.classList.add('border-b-2', 'border-emerald-500', 'text-white','bg-emerald-600');
+    tabCards.classList.remove('text-gray-500');
+    tabTable.classList.remove('border-b-2', 'border-emerald-500', 'text-white','bg-emerald-600');
+    tabTable.classList.add('text-gray-500');
+  }
+}
+
+// Função para abrir o modal de confirmação de exclusão
+function openDeleteModal(path, title, message) {
+  const modal = document.getElementById('deleteModal');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalMessage = document.getElementById('modalMessage');
+  const confirmButton = document.getElementById('confirmDelete');
+  const cancelButton = document.getElementById('cancelDelete');
+  
+  modalTitle.textContent = title;
+  modalMessage.textContent = message;
+  
+  modal.classList.remove('hidden');
+  
+  // Ação de exclusão no clique de "Confirmar"
+  confirmButton.onclick = function() {
+    deleteViagem(path);
+  };
+  
+  // Fechar o modal ao clicar fora dele
+  modal.onclick = function(event) {
+    if (event.target === modal) {
+      closeDeleteModal();
+    }
+  };
+}
+
+// Função para fechar o modal de confirmação
+function closeDeleteModal() {
+  const modal = document.getElementById('deleteModal');
+  modal.classList.add('hidden');
+}
+
+// Função para excluir a viagem (fazer a requisição para o servidor)
+function deleteViagem(url) {
+  // Criar um formulário para enviar a requisição DELETE
+  const form = document.createElement('form');
+  form.method = 'POST';
+  form.action = url;
+
+  // Adicionando campo oculto para o método DELETE
+  const methodInput = document.createElement('input');
+  methodInput.type = 'hidden';
+  methodInput.name = '_method';
+  methodInput.value = 'delete';
+
+  // Adicionando o token CSRF para segurança
+  const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+  const csrfInput = document.createElement('input');
+  csrfInput.type = 'hidden';
+  csrfInput.name = 'authenticity_token';
+  csrfInput.value = csrfToken;
+
+  // Adicionando os campos ao formulário
+  form.appendChild(methodInput);
+  form.appendChild(csrfInput);
+
+  // Adicionando o formulário ao body e submetendo
+  document.body.appendChild(form);
+  form.submit();
+}
+
+
+
+</script>

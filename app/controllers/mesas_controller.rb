@@ -106,6 +106,6 @@ class MesasController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def mesa_params
-      params.require(:mesa).permit(:numero_mesa, :localizacao, :situacao, :notas, :ponto_id)
+      params.require(:mesa).permit(:numero_mesa, :localizacao, :situacao, :notas, :ponto_id, :status)
     end
 end
