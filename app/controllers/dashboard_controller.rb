@@ -2,7 +2,7 @@ class DashboardController < ApplicationController
   before_action :authenticate_usuario!
   
   def index
-    # Estatísticas gerais
+    # Estatísticas gerais com tratamento de erro
     @stats = {
       total_usuarios: Usuario.count,
       total_mesas: Mesa.count,
@@ -71,53 +71,54 @@ class DashboardController < ApplicationController
     @despesas_hoje = Despesa.where(data_despesa: Date.current.beginning_of_day..Date.current.end_of_day).sum(:valor) || 0
     @ocorrencias_mes = Ocorrencia.where(created_at: Date.current.beginning_of_month..Date.current.end_of_month).count
     
-    # Dados para o mapa de rotas
+    # Dados para o mapa de rotas (simplificado)
     @rotas_com_pontos = []
     
-    # Buscar rotas dos últimos 3 meses
-    Rota.includes(pontos_rotas: :ponto).limit(5).each do |rota|
-      pontos = rota.pontos_rotas.map do |pr|
-        ponto = pr.ponto
-        {
-          nome: ponto.nome_cliente,
-          endereco: ponto.endereco,
-          latitude: ponto.latitude.to_f,
-          longitude: ponto.longitude.to_f
-        }
+    begin
+      # Buscar rotas com pontos válidos
+      Rota.includes(pontos_rotas: :ponto).limit(5).each do |rota|
+        pontos = rota.pontos_rotas.map do |pr|
+          ponto = pr.ponto
+          next unless ponto.latitude.present? && ponto.longitude.present?
+          
+          {
+            nome: ponto.nome_cliente,
+            endereco: ponto.endereco,
+            latitude: ponto.latitude.to_f,
+            longitude: ponto.longitude.to_f
+          }
+        end.compact
+        
+        if pontos.any?
+          @rotas_com_pontos << {
+            nome: rota.nome_rota,
+            pontos: pontos
+          }
+        end
       end
-      
-      @rotas_com_pontos << {
-        nome: rota.nome_rota,
-        pontos: pontos
-      }
-    end
-    
-    # Dados para o carrossel de viagens mensais
-    meses = 3.downto(0).map { |i| Date.current.beginning_of_month - i.months }
-    
-    @viagens_por_mes = meses.map do |mes|
-      {
-        mes: I18n.l(mes, format: '%B/%Y'),
-        total: Viagem.where(data_inicio: mes.beginning_of_month..mes.end_of_month).count,
-        concluidas: Viagem.where(data_inicio: mes.beginning_of_month..mes.end_of_month, status: 'concluida').count,
-        ativas: Viagem.where(data_inicio: mes.beginning_of_month..mes.end_of_month, status: 'em_andamento').count,
-        planejadas: Viagem.where(data_inicio: mes.beginning_of_month..mes.end_of_month, status: 'planejada').count
-      }
+    rescue => e
+      Rails.logger.error("Erro ao buscar rotas com pontos: #{e.message}")
+      @rotas_com_pontos = []
     end
     
     # Tendências (comparação com mês anterior)
-    mes_atual = Date.current.beginning_of_month
-    mes_anterior = mes_atual - 1.month
-    
-    coletas_mes_anterior = Checkin.where(created_at: mes_anterior.beginning_of_month..mes_anterior.end_of_month)
-                                .sum(:quantia_coletada) || 0
-    
-    despesas_mes_anterior = Despesa.where(data_despesa: mes_anterior.beginning_of_month..mes_anterior.end_of_month)
-                                 .sum(:valor) || 0
-    
-    @tendencias = {
-      coletas: coletas_mes > 0 && coletas_mes_anterior > 0 ? ((coletas_mes - coletas_mes_anterior) / coletas_mes_anterior * 100).round(1) : 0,
-      despesas: despesas_mes > 0 && despesas_mes_anterior > 0 ? ((despesas_mes - despesas_mes_anterior) / despesas_mes_anterior * 100).round(1) : 0
-    }
+    begin
+      mes_atual = Date.current.beginning_of_month
+      mes_anterior = mes_atual - 1.month
+      
+      coletas_mes_anterior = Checkin.where(created_at: mes_anterior.beginning_of_month..mes_anterior.end_of_month)
+                                  .sum(:quantia_coletada) || 0
+      
+      despesas_mes_anterior = Despesa.where(data_despesa: mes_anterior.beginning_of_month..mes_anterior.end_of_month)
+                                   .sum(:valor) || 0
+      
+      @tendencias = {
+        coletas: coletas_mes > 0 && coletas_mes_anterior > 0 ? ((coletas_mes - coletas_mes_anterior) / coletas_mes_anterior * 100).round(1) : 0,
+        despesas: despesas_mes > 0 && despesas_mes_anterior > 0 ? ((despesas_mes - despesas_mes_anterior) / despesas_mes_anterior * 100).round(1) : 0
+      }
+    rescue => e
+      Rails.logger.error("Erro ao calcular tendências: #{e.message}")
+      @tendencias = { coletas: 0, despesas: 0 }
+    end
   end
 end

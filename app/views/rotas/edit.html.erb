@@ -1,4 +1,5 @@
-<% content_for :title, "Editar Mesa" %>
+<% content_for :title, "Editar Rota" %>
+
 <div class="space-y-6">
   <div class="bg-white shadow rounded-lg">
     <div class="px-4 py-5 sm:p-6">
@@ -51,7 +52,303 @@
         </div>
       <% end %>
 
-      <%= render 'form', rota: @rota %>
+      <%= form_with(model: @rota, url: @rota.persisted? ? rota_path(@rota) : rotas_path, local: true, html: { class: "space-y-6" }) do |form| %>
+
+        <div class="space-y-6">
+          <!-- Nome da Rota -->
+          <div class="sm:col-span-4">
+            <%= form.label :nome_rota, "Nome da Rota", class: "block text-sm font-medium leading-6 text-gray-900" %>
+            <div class="mt-2">
+              <%= form.text_field :nome_rota, 
+                  class: "block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-emerald-600 sm:text-sm sm:leading-6",
+                  placeholder: "Digite o nome da rota" %>
+            </div>
+          </div>
+
+          <!-- Mapa de Rota -->
+          <div id="rotaMap" style="height: 400px; border-radius: 0.5rem;"></div>
+
+          <!-- Lista de Pontos -->
+          <div class="bg-white shadow-sm ring-1 ring-gray-900/5 sm:rounded-xl">
+            <div class="px-4 py-6 sm:p-8">
+              <h3 class="text-base font-semibold leading-7 text-gray-900 mb-4">Configurar Pontos da Rota</h3>
+
+              <!-- Controles -->
+              <div class="mb-4 flex flex-wrap gap-3">
+                <select id="pontos-disponiveis" class="rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-emerald-600 sm:text-sm sm:leading-6">
+                  <option value="">Selecione um ponto para adicionar</option>
+                  <% Ponto.ativos.each do |ponto| %>
+                    <option value="<%= ponto.id %>" 
+                            data-lat="<%= ponto.latitude %>" 
+                            data-lng="<%= ponto.longitude %>"
+                            data-nome="<%= j ponto.nome_cliente %>"
+                            data-endereco="<%= j ponto.endereco %>">
+                      <%= ponto.nome_cliente %> - <%= ponto.endereco %>
+                    </option>
+                  <% end %>
+                </select>
+                
+                <button type="button" id="adicionar-ponto" class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500">
+                  <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                  </svg>
+                  Adicionar Ponto
+                </button>
+                
+                <button type="button" id="limpar-rota" class="inline-flex items-center px-3 py-2 border border-gray-300 text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500">
+                  <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                  </svg>
+                  Limpar Rota
+                </button>
+              </div>
+
+              <!-- Lista de Pontos da Rota -->
+              <div id="pontos-rota-lista" class="space-y-2 min-h-[50px] p-3 border-2 border-dashed border-gray-300 rounded-lg">
+                <p class="text-sm text-gray-500 text-center" id="lista-vazia">Nenhum ponto adicionado à rota</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Campos hidden para os pontos -->
+          <div id="pontos-hidden-fields"></div>
+        </div>
+
+        <!-- Botões de Ação -->
+        <div class="flex items-center justify-end gap-x-6">
+          <%= link_to "Cancelar", rotas_path, 
+              class: "text-sm font-semibold leading-6 text-gray-900 hover:text-gray-700" %>
+          <%= form.submit @rota.persisted? ? "Atualizar Rota" : "Criar Rota", 
+              class: "cursor-pointer rounded-md bg-emerald-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600" %>
+        </div>
+      <% end %>
     </div>
   </div>
 </div>
+
+<!-- Incluir Leaflet CSS e JS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+
+<script>
+(function() {
+  'use strict';
+
+  window.RotaFormMap = window.RotaFormMap || {
+    instance: null,
+    pontosRota: [],
+    markers: [],
+    routeLine: null,
+    initialized: false,
+    pontosSelect: null,
+    adicionarBtn: null,
+    limparBtn: null,
+    pontosLista: null,
+    listaVazia: null,
+    hiddenFields: null
+  };
+
+  const RotaForm = window.RotaFormMap;
+  const BRASIL_CENTER = [-15.7801, -47.9292];
+  const DEFAULT_ZOOM = 4;
+
+  // Função para validar coordenadas
+  function isValidCoordinate(lat, lng) {
+    return !isNaN(lat) && !isNaN(lng) && isFinite(lat) && isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+  }
+
+  // Função para aguardar o Leaflet carregar
+  function waitForLeaflet(callback, maxAttempts = 50) {
+    let attempts = 0;
+
+    function checkLeaflet() {
+      attempts++;
+
+      // Verifica se o Leaflet foi carregado (se o objeto L estiver disponível)
+      if (typeof L !== 'undefined' && L.map) {
+        callback(); // Chama a função callback quando o Leaflet estiver carregado
+      } else if (attempts < maxAttempts) {
+        setTimeout(checkLeaflet, 100); // Se o Leaflet não estiver carregado, tenta novamente
+      } else {
+        console.error('Leaflet não carregou após múltiplas tentativas');
+      }
+    }
+
+    checkLeaflet();
+  }
+
+  // Função para aguardar a existência de um elemento na página
+  function waitForElement(selector, callback, maxAttempts = 50) {
+    let attempts = 0;
+
+    function checkElement() {
+      attempts++;
+      const element = document.querySelector(selector);
+      
+      if (element) {
+        callback(element); // Se o elemento existe, chama o callback
+      } else if (attempts < maxAttempts) {
+        setTimeout(checkElement, 100); // Tenta novamente após um pequeno atraso
+      } else {
+        console.error(`Elemento ${selector} não encontrado após ${maxAttempts} tentativas`);
+      }
+    }
+
+    checkElement();
+  }
+
+  function addMarkerToMap(ponto) {
+  if (!RotaForm.instance) {
+    console.warn('Instância do mapa não disponível');
+    return;
+  }
+
+  if (isValidCoordinate(ponto.latitude, ponto.longitude)) {
+    // Criar o marcador com o mesmo estilo da página show
+    const marker = L.marker([ponto.latitude, ponto.longitude], {
+      icon: L.divIcon({
+        className: 'custom-marker',  // A classe personalizada para estilo
+        html: `
+          <div style="width: 30px; height: 30px; background-color: #4CAF50; border-radius: 50%; text-align: center; color: white; line-height: 30px;">
+            ${ponto.ordem}
+          </div>
+        `,
+        iconSize: [30, 30], // Tamanho do marcador
+        iconAnchor: [15, 15], // Posição do marcador
+      })
+    }).addTo(RotaForm.instance);
+    
+    marker.bindPopup(`<strong>${ponto.nome}</strong><br>${ponto.endereco}`);
+    RotaForm.markers.push(marker);
+
+    // Traçar a linha de rota
+    if (RotaForm.routeLine) {
+      RotaForm.routeLine.addLatLng([ponto.latitude, ponto.longitude]);
+    } else {
+      // Cria uma nova linha de rota
+      RotaForm.routeLine = L.polyline([ [ponto.latitude, ponto.longitude] ], { color: '#10B981' }).addTo(RotaForm.instance);
+    }
+
+    return marker;
+  }
+}
+
+
+  // Função para atualizar a lista de pontos
+  function updatePontosList(ponto) {
+    const pontosLista = document.getElementById("pontos-rota-lista");
+    const listaVazia = document.getElementById("lista-vazia");
+
+    // Remove a mensagem "Nenhum ponto adicionado"
+    if (listaVazia) {
+      listaVazia.remove();
+    }
+
+    // Cria o item de ponto na lista
+    const pontoElement = document.createElement('div');
+    pontoElement.classList.add('p-2', 'bg-gray-50', 'rounded-lg', 'border', 'border-gray-200');
+    pontoElement.textContent = `${ponto.nome} - ${ponto.endereco}`;
+
+    pontosLista.appendChild(pontoElement);
+    RotaForm.pontosRota.push(ponto);
+  }
+
+  // Função para adicionar o ponto ao mapa e à lista de pontos
+  function handleAddPonto() {
+    const selectedOption = RotaForm.pontosSelect.querySelector("option:checked");
+
+    if (selectedOption && selectedOption.value) {
+      const ponto = {
+        id: selectedOption.value,
+        nome: selectedOption.getAttribute("data-nome"),
+        endereco: selectedOption.getAttribute("data-endereco"),
+        latitude: parseFloat(selectedOption.getAttribute("data-lat")),
+        longitude: parseFloat(selectedOption.getAttribute("data-lng"))
+      };
+
+      addMarkerToMap(ponto);
+      updatePontosList(ponto);
+
+      // Adiciona o campo oculto para o formulário com o ID do ponto
+      const hiddenField = document.createElement("input");
+      hiddenField.type = "hidden";
+      hiddenField.name = "rota[pontos_ids][]";
+      hiddenField.value = ponto.id;
+      RotaForm.hiddenFields.appendChild(hiddenField);
+    }
+  }
+
+  // Função para limpar a rota
+  function handleClearRoute() {
+    RotaForm.markers.forEach(marker => {
+      RotaForm.instance.removeLayer(marker);
+    });
+    RotaForm.markers = [];
+    RotaForm.pontosRota = [];
+    RotaForm.routeLine = null; // Remove a linha de rota
+    document.getElementById("pontos-rota-lista").innerHTML = '<p class="text-sm text-gray-500 text-center" id="lista-vazia">Nenhum ponto adicionado à rota</p>';
+    RotaForm.hiddenFields.innerHTML = ''; // Limpar campos ocultos
+  }
+
+  // Função de inicialização do mapa
+  function initRotaMap() {
+  RotaForm.initialized = true;
+
+  waitForLeaflet(() => {
+    RotaForm.instance = L.map('rotaMap', {
+      center: BRASIL_CENTER,
+      zoom: DEFAULT_ZOOM,
+    });
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19
+    }).addTo(RotaForm.instance);
+
+    // Adicionando os pontos já existentes ao mapa
+    const pontosValidos = <%= raw @rota.pontos_rotas.includes(:ponto).order(:sequencia).map { |pr| 
+      { 
+        nome: pr.ponto.nome_cliente,
+        endereco: pr.ponto.endereco,
+        latitude: pr.ponto.latitude,
+        longitude: pr.ponto.longitude,
+        ordem: pr.sequencia 
+      }
+    }.to_json %>;
+
+    let firstPoint = null;
+
+    pontosValidos.forEach(ponto => {
+      addMarkerToMap(ponto);
+      updatePontosList(ponto);
+
+      // Se for o primeiro ponto, centraliza o mapa e aplica o zoom
+      if (!firstPoint) {
+        firstPoint = ponto;
+        // Centraliza no primeiro ponto e aplica um zoom mais alto
+        RotaForm.instance.setView([firstPoint.latitude, firstPoint.longitude], 16);
+      }
+    });
+
+    // Adiciona os eventos para o botão de adicionar ponto
+    RotaForm.adicionarBtn.addEventListener('click', handleAddPonto);
+    RotaForm.limparBtn.addEventListener('click', handleClearRoute);
+  });
+}
+
+
+  // Esperar os elementos carregarem
+  waitForElement('#pontos-disponiveis', (element) => {
+    RotaForm.pontosSelect = element;
+    RotaForm.adicionarBtn = document.getElementById('adicionar-ponto');
+    RotaForm.limparBtn = document.getElementById('limpar-rota');
+    RotaForm.pontosLista = document.getElementById('pontos-rota-lista');
+    RotaForm.listaVazia = document.getElementById('lista-vazia');
+    RotaForm.hiddenFields = document.getElementById('pontos-hidden-fields');
+    initRotaMap();
+  });
+})();
+</script>
+
+

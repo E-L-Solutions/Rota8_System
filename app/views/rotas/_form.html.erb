@@ -107,23 +107,108 @@
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
 
 <script>
-window.RotaEditPage = {
-  globalMap: null,
-  mapInitialized: false,
-  pontosRota: [],
-  markers: [],
-  routeLine: null,
-  pontoCounter: 0,
+(function() {
+  'use strict';
+  
+  // Namespace único para formulário de rotas
+  window.RotaFormMap = window.RotaFormMap || {
+    instance: null,
+    pontosRota: [],
+    markers: [],
+    routeLine: null,
+    initialized: false,
+    initAttempts: 0,
+    maxAttempts: 10,
+    
+    pontosSelect: null,
+    adicionarBtn: null,
+    limparBtn: null,
+    pontosLista: null,
+    listaVazia: null,
+    hiddenFields: null
+  };
 
-  pontosSelect: null,
-  adicionarBtn: null,
-  limparBtn: null,
-  pontosLista: null,
-  listaVazia: null,
-  hiddenFields: null,
+  const RotaForm = window.RotaFormMap;
+  const BRASIL_CENTER = [-15.7801, -47.9292];
+  const DEFAULT_ZOOM = 4;
 
-  adicionarPontoRota: function(pontoData) {
-    this.pontosRota.push(pontoData);
+  // Função para validar coordenadas
+  function isValidCoordinate(lat, lng) {
+    try {
+      const latitude = parseFloat(lat);
+      const longitude = parseFloat(lng);
+      
+      return !isNaN(latitude) && 
+             !isNaN(longitude) && 
+             isFinite(latitude) && 
+             isFinite(longitude) &&
+             latitude >= -90 && 
+             latitude <= 90 && 
+             longitude >= -180 && 
+             longitude <= 180;
+    } catch (error) {
+      console.warn('Erro na validação de coordenadas:', error);
+      return false;
+    }
+  }
+
+  // Função para sanitizar coordenadas
+  function sanitizeCoordinate(lat, lng) {
+    if (isValidCoordinate(lat, lng)) {
+      return [parseFloat(lat), parseFloat(lng)];
+    }
+    console.warn('Coordenadas inválidas, usando padrão:', lat, lng);
+    return BRASIL_CENTER;
+  }
+
+  // Função para aguardar elementos DOM
+  function waitForElement(selector, callback, maxAttempts = 50) {
+    let attempts = 0;
+    
+    function checkElement() {
+      attempts++;
+      const element = document.querySelector(selector);
+      
+      if (element) {
+        callback(element);
+      } else if (attempts < maxAttempts) {
+        setTimeout(checkElement, 100);
+      } else {
+        console.error(`Elemento ${selector} não encontrado após ${maxAttempts} tentativas`);
+      }
+    }
+    
+    checkElement();
+  }
+
+  // Função para aguardar o Leaflet carregar
+  function waitForLeaflet(callback, maxAttempts = 50) {
+    let attempts = 0;
+    
+    function checkLeaflet() {
+      attempts++;
+      
+      if (typeof L !== 'undefined' && L.map) {
+        callback();
+      } else if (attempts < maxAttempts) {
+        setTimeout(checkLeaflet, 100);
+      } else {
+        console.error('Leaflet não carregou após múltiplas tentativas');
+      }
+    }
+    
+    checkLeaflet();
+  }
+
+  RotaForm.adicionarPontoRota = function(pontoData) {
+    console.log('Adicionando ponto:', pontoData);
+    
+    // Sanitizar coordenadas
+    const [lat, lng] = sanitizeCoordinate(pontoData.lat, pontoData.lng);
+    pontoData.lat = lat;
+    pontoData.lng = lng;
+
+    RotaForm.pontosRota.push(pontoData);
     
     // Criar item na lista
     const item = document.createElement('div');
@@ -141,314 +226,460 @@ window.RotaEditPage = {
           <p class="text-xs text-gray-500">${pontoData.endereco}</p>
         </div>
       </div>
-      <button type="button" class="text-red-600 hover:text-red-800" onclick="RotaEditPage.removerPonto('${pontoData.id}')">
+      <button type="button" class="text-red-600 hover:text-red-800" onclick="window.RotaFormMap.removerPonto('${pontoData.id}')">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
         </svg>
       </button>
     `;
     
-    this.pontosLista.appendChild(item);
-    if (this.listaVazia) this.listaVazia.style.display = 'none';
+    RotaForm.pontosLista.appendChild(item);
+    if (RotaForm.listaVazia) RotaForm.listaVazia.style.display = 'none';
     
     // Adicionar marker no mapa
-    if (pontoData.lat && pontoData.lng && this.globalMap) {
-      const marker = L.marker([pontoData.lat, pontoData.lng])
-        .addTo(this.globalMap)
-        .bindPopup(`<strong>${pontoData.nome}</strong><br>${pontoData.endereco}`);
-      
-      this.markers.push({ id: pontoData.id, marker: marker });
+    if (RotaForm.instance) {
+      try {
+        const marker = L.marker([lat, lng])
+          .addTo(RotaForm.instance)
+          .bindPopup(`<strong>${pontoData.nome}</strong><br>${pontoData.endereco}`);
+        
+        RotaForm.markers.push({ id: pontoData.id, marker: marker });
+        console.log('Marker adicionado:', lat, lng);
+      } catch (error) {
+        console.error('Erro ao adicionar marker:', error);
+      }
     }
     
-    this.atualizarHiddenFields();
-    this.atualizarRota(); // Adicionar esta linha
-  },
+    RotaForm.atualizarHiddenFields();
+    RotaForm.atualizarRota();
+  };
 
-  removerPonto: function(pontoId) {
+  RotaForm.removerPonto = function(pontoId) {
+    console.log('Removendo ponto:', pontoId);
+    
     // Remover da lista
-    this.pontosRota = this.pontosRota.filter(p => p.id != pontoId);
+    RotaForm.pontosRota = RotaForm.pontosRota.filter(p => p.id != pontoId);
     
     // Remover item da DOM
-    const item = this.pontosLista.querySelector(`[data-ponto-id="${pontoId}"]`);
+    const item = RotaForm.pontosLista.querySelector(`[data-ponto-id="${pontoId}"]`);
     if (item) item.remove();
     
     // Remover marker do mapa
-    const markerObj = this.markers.find(m => m.id == pontoId);
-    if (markerObj && this.globalMap) {
-      this.globalMap.removeLayer(markerObj.marker);
-      this.markers = this.markers.filter(m => m.id != pontoId);
+    const markerObj = RotaForm.markers.find(m => m.id == pontoId);
+    if (markerObj && RotaForm.instance) {
+      try {
+        if (RotaForm.instance.hasLayer(markerObj.marker)) {
+          RotaForm.instance.removeLayer(markerObj.marker);
+        }
+      } catch (error) {
+        console.warn('Erro ao remover marker:', error);
+      }
+      RotaForm.markers = RotaForm.markers.filter(m => m.id != pontoId);
     }
     
     // Mostrar mensagem se lista vazia
-    if (this.pontosRota.length === 0 && this.listaVazia) {
-      this.listaVazia.style.display = 'block';
+    if (RotaForm.pontosRota.length === 0 && RotaForm.listaVazia) {
+      RotaForm.listaVazia.style.display = 'block';
     }
     
-    this.atualizarHiddenFields();
-    this.atualizarRota(); // Garantir que a rota seja atualizada
-  },
+    RotaForm.atualizarHiddenFields();
+    RotaForm.atualizarRota();
+  };
 
-  reordenarPontos: function() {
-    const items = Array.from(this.pontosLista.querySelectorAll('[data-ponto-id]'));
+  RotaForm.atualizarRota = function() {
+    if (!RotaForm.instance) return;
+    
+    console.log('Atualizando rota com', RotaForm.pontosRota.length, 'pontos');
+    
+    // Remover linha anterior
+    if (RotaForm.routeLine) {
+      try {
+        if (RotaForm.instance.hasLayer(RotaForm.routeLine)) {
+          RotaForm.instance.removeLayer(RotaForm.routeLine);
+        }
+      } catch (error) {
+        console.warn('Erro ao remover linha anterior:', error);
+      }
+      RotaForm.routeLine = null;
+    }
+    
+    // Criar nova linha se há pontos suficientes
+    if (RotaForm.pontosRota.length >= 2) {
+      const pontosValidos = RotaForm.pontosRota.filter(p => 
+        isValidCoordinate(p.lat, p.lng)
+      );
+      
+      if (pontosValidos.length >= 2) {
+        try {
+          const latlngs = pontosValidos.map(p => [
+            parseFloat(p.lat), 
+            parseFloat(p.lng)
+          ]);
+          
+          console.log('Criando polyline com coordenadas:', latlngs);
+          
+          RotaForm.routeLine = L.polyline(latlngs, {
+            color: '#059669',
+            weight: 4,
+            opacity: 0.8,
+            dashArray: '5, 10'
+          }).addTo(RotaForm.instance);
+          
+         setTimeout(() => {
+  try {
+    if (pontosValidos.length === 1) {
+      const ponto = pontosValidos[0];
+      console.log('Centralizando no único ponto:', ponto.latitude, ponto.longitude);
+      window.RotaShowMap.instance.setView([ponto.latitude, ponto.longitude], 15);
+    } else if (pontosValidos.length > 1) {
+      const coordenadas = pontosValidos
+        .map(p => [p.latitude, p.longitude])
+        .filter(([lat, lng]) => 
+          !isNaN(lat) && !isNaN(lng) && isFinite(lat) && isFinite(lng)
+        );
+
+      if (coordenadas.length > 0) {
+        const bounds = L.latLngBounds(coordenadas);
+        if (bounds.isValid && bounds.isValid()) {
+          console.log("Aplicando fitBounds...");
+          window.RotaShowMap.instance.fitBounds(bounds, { padding: [20, 20], maxZoom: 16 });
+        } else {
+          console.warn("Bounds inválido mesmo com dados válidos. Centralizando no primeiro ponto.");
+          window.RotaShowMap.instance.setView(coordenadas[0], 10);
+        }
+      } else {
+        console.warn("Nenhuma coordenada válida para ajustar bounds.");
+        window.RotaShowMap.instance.setView(BRASIL_CENTER, DEFAULT_ZOOM);
+      }
+    } else {
+      console.log("Nenhum ponto encontrado. Centralizando no Brasil.");
+      window.RotaShowMap.instance.setView(BRASIL_CENTER, DEFAULT_ZOOM);
+    }
+  } catch (error) {
+    console.error("Erro no ajuste de zoom:", error);
+    window.RotaShowMap.instance.setView(BRASIL_CENTER, DEFAULT_ZOOM);
+  }
+}, 500);
+
+        } catch (error) {
+          console.error('Erro ao criar polyline:', error);
+        }
+      }
+    }
+    
+    // Se há apenas um ponto válido, centralizar no ponto
+    else if (RotaForm.pontosRota.length === 1) {
+      const ponto = RotaForm.pontosRota[0];
+      if (isValidCoordinate(ponto.lat, ponto.lng)) {
+        try {
+          setTimeout(() => {
+            RotaForm.instance.setView([parseFloat(ponto.lat), parseFloat(ponto.lng)], 15);
+          }, 100);
+        } catch (error) {
+          console.warn('Erro ao centralizar no ponto:', error);
+        }
+      }
+    }
+  };
+
+  RotaForm.atualizarHiddenFields = function() {
+    if (!RotaForm.hiddenFields) return;
+    
+    RotaForm.hiddenFields.innerHTML = '';
+    RotaForm.pontosRota.forEach((ponto, index) => {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = 'rota[ponto_ids][]';
+      input.value = ponto.id;
+      RotaForm.hiddenFields.appendChild(input);
+    });
+  };
+
+  RotaForm.limparRota = function() {
+    console.log('Limpando rota...');
+    
+    // Limpar arrays
+    RotaForm.pontosRota = [];
+    
+    // Remover todos os markers
+    if (RotaForm.instance) {
+      RotaForm.markers.forEach(m => {
+        try {
+          if (RotaForm.instance.hasLayer(m.marker)) {
+            RotaForm.instance.removeLayer(m.marker);
+          }
+        } catch (error) {
+          console.warn('Erro ao remover marker:', error);
+        }
+      });
+    }
+    RotaForm.markers = [];
+    
+    // Remover linha da rota
+    if (RotaForm.routeLine && RotaForm.instance) {
+      try {
+        if (RotaForm.instance.hasLayer(RotaForm.routeLine)) {
+          RotaForm.instance.removeLayer(RotaForm.routeLine);
+        }
+      } catch (error) {
+        console.warn('Erro ao remover linha da rota:', error);
+      }
+      RotaForm.routeLine = null;
+    }
+    
+    // Limpar lista DOM
+    if (RotaForm.pontosLista) {
+      RotaForm.pontosLista.innerHTML = '<p class="text-sm text-gray-500 text-center" id="lista-vazia">Nenhum ponto adicionado à rota</p>';
+      RotaForm.listaVazia = document.getElementById('lista-vazia');
+    }
+    
+    // Limpar campos hidden
+    if (RotaForm.hiddenFields) {
+      RotaForm.hiddenFields.innerHTML = '';
+    }
+    
+    // Reset select
+    if (RotaForm.pontosSelect) {
+      RotaForm.pontosSelect.selectedIndex = 0;
+    }
+  };
+
+  RotaForm.clearMarkersOnly = function() {
+    // Limpar apenas marcadores, manter mapa
+    if (RotaForm.instance) {
+      RotaForm.markers.forEach(m => {
+        try {
+          if (RotaForm.instance.hasLayer(m.marker)) {
+            RotaForm.instance.removeLayer(m.marker);
+          }
+        } catch (error) {
+          console.warn('Erro ao remover marker:', error);
+        }
+      });
+    }
+    RotaForm.markers = [];
+    
+    if (RotaForm.routeLine && RotaForm.instance) {
+      try {
+        if (RotaForm.instance.hasLayer(RotaForm.routeLine)) {
+          RotaForm.instance.removeLayer(RotaForm.routeLine);
+        }
+      } catch (error) {
+        console.warn('Erro ao remover linha:', error);
+      }
+      RotaForm.routeLine = null;
+    }
+  };
+
+  RotaForm.initializeMap = function() {
+    RotaForm.initAttempts++;
+    
+    if (RotaForm.initAttempts > RotaForm.maxAttempts) {
+      console.error('Máximo de tentativas de inicialização atingido');
+      return;
+    }
+
+    console.log(`Tentativa de inicialização do formulário ${RotaForm.initAttempts}/${RotaForm.maxAttempts}`);
+
+    waitForElement('#map', function(mapElement) {
+      console.log('Elemento map encontrado');
+      
+      waitForLeaflet(function() {
+        console.log('Leaflet carregado para formulário');
+        
+        try {
+          // Se o mapa já existe, apenas limpar marcadores
+          if (RotaForm.instance && RotaForm.initialized) {
+            console.log('Mapa do formulário já existe, limpando marcadores...');
+            RotaForm.clearMarkersOnly();
+            RotaForm.loadExistingPoints();
+            return;
+          }
+
+          // Criar novo mapa
+          console.log('Criando nova instância do mapa do formulário...');
+          RotaForm.instance = L.map("map", {
+            center: BRASIL_CENTER,
+            zoom: DEFAULT_ZOOM,
+            zoomControl: true,
+            attributionControl: true
+          });
+
+          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: "&copy; OpenStreetMap contributors",
+            maxZoom: 19
+          }).addTo(RotaForm.instance);
+
+          RotaForm.initialized = true;
+          console.log('Mapa do formulário criado com sucesso');
+
+          // Configurar Sortable para drag and drop
+          if (RotaForm.pontosLista) {
+            const sortable = Sortable.create(RotaForm.pontosLista, {
+              animation: 150,
+              ghostClass: 'bg-blue-100',
+              chosenClass: 'bg-blue-50',
+              dragClass: 'opacity-50',
+              filter: '#lista-vazia',
+              onEnd: function(evt) {
+                RotaForm.reordenarPontos();
+              }
+            });
+          }
+
+          // Carregar pontos existentes
+          setTimeout(() => {
+            RotaForm.loadExistingPoints();
+            
+            // Invalidar tamanho
+            setTimeout(() => {
+              if (RotaForm.instance) {
+                RotaForm.instance.invalidateSize();
+              }
+            }, 200);
+          }, 100);
+
+        } catch (error) {
+          console.error("Erro ao inicializar o mapa do formulário:", error);
+        }
+      });
+    });
+  };
+
+  RotaForm.loadExistingPoints = function() {
+    console.log('Carregando pontos existentes...');
+    
+    // Carregar pontos existentes (para edição)
+    <% if rota.persisted? && rota.pontos_rotas.any? %>
+      <% rota.pontos_rotas.order(:sequencia).each do |ponto_rota| %>
+        <% if ponto_rota.ponto.latitude.present? && ponto_rota.ponto.longitude.present? %>
+          <% lat = ponto_rota.ponto.latitude.to_f %>
+          <% lng = ponto_rota.ponto.longitude.to_f %>
+          <% if lat.finite? && lng.finite? && lat.abs <= 90 && lng.abs <= 180 %>
+            RotaForm.adicionarPontoRota({
+              id: <%= ponto_rota.ponto.id %>,
+              nome: '<%= j ponto_rota.ponto.nome_cliente %>',
+              endereco: '<%= j ponto_rota.ponto.endereco %>',
+              lat: <%= lat %>,
+              lng: <%= lng %>
+            });
+          <% end %>
+        <% end %>
+      <% end %>
+      setTimeout(() => {
+        RotaForm.atualizarRota();
+      }, 200);
+    <% end %>
+  };
+
+  RotaForm.reordenarPontos = function() {
+    const items = Array.from(RotaForm.pontosLista.querySelectorAll('[data-ponto-id]'));
     const novaOrdem = items.map(item => item.dataset.pontoId);
     
     // Reordenar array pontosRota
     const pontosReordenados = [];
     novaOrdem.forEach(id => {
-      const ponto = this.pontosRota.find(p => p.id === id);
+      const ponto = RotaForm.pontosRota.find(p => p.id === id);
       if (ponto) pontosReordenados.push(ponto);
     });
     
-    this.pontosRota = pontosReordenados;
-    this.atualizarRota();
-    this.atualizarHiddenFields();
-  },
+    RotaForm.pontosRota = pontosReordenados;
+    RotaForm.atualizarRota();
+    RotaForm.atualizarHiddenFields();
+  };
 
-  atualizarRota: function() {
-    if (!this.globalMap) return;
+  // Função para configurar event listeners
+  function setupFormEventListeners() {
+    console.log('Configurando event listeners do formulário...');
     
-    // Remover linha anterior
-    if (this.routeLine) {
-      this.globalMap.removeLayer(this.routeLine);
-      this.routeLine = null;
-    }
-    
-    // Criar nova linha se há pontos suficientes
-    if (this.pontosRota.length >= 2) {
-      const latlngs = this.pontosRota
-        .filter(p => p.lat && p.lng && !isNaN(p.lat) && !isNaN(p.lng))
-        .map(p => [parseFloat(p.lat), parseFloat(p.lng)]);
-      
-      if (latlngs.length >= 2) {
-        this.routeLine = L.polyline(latlngs, {
-          color: '#059669',
-          weight: 4,
-          opacity: 0.8,
-          dashArray: '5, 10',
-          className: 'animated-route'
-        }).addTo(this.globalMap);
-        
-        // Ajustar zoom para mostrar toda a rota
-        try {
-          this.globalMap.fitBounds(this.routeLine.getBounds(), { padding: [20, 20] });
-        } catch (error) {
-          console.log('Erro ao ajustar bounds:', error);
-        }
-      }
-    }
-    
-    // Se há apenas um ponto, centralizar no ponto
-    else if (this.pontosRota.length === 1 && this.pontosRota[0].lat && this.pontosRota[0].lng) {
-      this.globalMap.setView([parseFloat(this.pontosRota[0].lat), parseFloat(this.pontosRota[0].lng)], 15);
-    }
-  },
+    // Aguardar elementos DOM
+    function initializeFormElements() {
+      RotaForm.pontosSelect = document.getElementById('pontos-disponiveis');
+      RotaForm.adicionarBtn = document.getElementById('adicionar-ponto');
+      RotaForm.limparBtn = document.getElementById('limpar-rota');
+      RotaForm.pontosLista = document.getElementById('pontos-rota-lista');
+      RotaForm.listaVazia = document.getElementById('lista-vazia');
+      RotaForm.hiddenFields = document.getElementById('pontos-hidden-fields');
 
-  atualizarHiddenFields: function() {
-    if (!this.hiddenFields) return;
-    
-    this.hiddenFields.innerHTML = '';
-    this.pontosRota.forEach((ponto, index) => {
-      const input = document.createElement('input');
-      input.type = 'hidden';
-      input.name = 'rota[ponto_ids][]';
-      input.value = ponto.id;
-      this.hiddenFields.appendChild(input);
-    });
-  },
+      // Inicializar o mapa
+      RotaForm.initializeMap();
 
-  limparRota: function() {
-    // Limpar arrays
-    this.pontosRota = [];
-    
-    // Remover todos os markers
-    if (this.globalMap) {
-      this.markers.forEach(m => this.globalMap.removeLayer(m.marker));
-    }
-    this.markers = [];
-    
-    // Remover linha da rota
-    if (this.routeLine && this.globalMap) {
-      this.globalMap.removeLayer(this.routeLine);
-      this.routeLine = null;
-    }
-    
-    // Limpar lista DOM
-    if (this.pontosLista) {
-      this.pontosLista.innerHTML = '<p class="text-sm text-gray-500 text-center" id="lista-vazia">Nenhum ponto adicionado à rota</p>';
-      this.listaVazia = document.getElementById('lista-vazia');
-    }
-    
-    // Limpar campos hidden
-    if (this.hiddenFields) {
-      this.hiddenFields.innerHTML = '';
-    }
-    
-    // Reset select
-    if (this.pontosSelect) {
-      this.pontosSelect.selectedIndex = 0;
-    }
-  },
-
-  initializeMap: function() {
-    try {
-      // Inicia o mapa com valores padrão se não estiver já inicializado
-      this.globalMap = L.map("map").setView([-15.7801, -47.9292], 4); // Centro do Brasil
-
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: "&copy; OpenStreetMap contributors"
-      }).addTo(this.globalMap);
-
-      // Configurar Sortable para drag and drop
-      if (this.pontosLista) {
-        const sortable = Sortable.create(this.pontosLista, {
-          animation: 150,
-          ghostClass: 'bg-blue-100',
-          chosenClass: 'bg-blue-50',
-          dragClass: 'opacity-50',
-          filter: '#lista-vazia',
-          onEnd: function(evt) {
-            RotaEditPage.reordenarPontos();
+      // Event Listeners
+      if (RotaForm.adicionarBtn) {
+        RotaForm.adicionarBtn.addEventListener('click', function() {
+          if (!RotaForm.pontosSelect) return;
+          
+          const selectedOption = RotaForm.pontosSelect.options[RotaForm.pontosSelect.selectedIndex];
+          if (selectedOption.value) {
+            const pontoData = {
+              id: selectedOption.value,
+              nome: selectedOption.dataset.nome,
+              endereco: selectedOption.dataset.endereco,
+              lat: parseFloat(selectedOption.dataset.lat) || BRASIL_CENTER[0],
+              lng: parseFloat(selectedOption.dataset.lng) || BRASIL_CENTER[1]
+            };
+            
+            // Verificar se o ponto já foi adicionado
+            const pontoExistente = RotaForm.pontosRota.find(p => p.id == pontoData.id);
+            if (pontoExistente) {
+              alert('Este ponto já foi adicionado à rota!');
+              RotaForm.pontosSelect.selectedIndex = 0;
+              return;
+            }
+            
+            RotaForm.adicionarPontoRota(pontoData);
+            RotaForm.pontosSelect.selectedIndex = 0;
+          } else {
+            alert('Por favor, selecione um ponto para adicionar.');
           }
         });
       }
 
-      // Carregar pontos existentes (para edição)
-      <% if rota.persisted? && rota.pontos_rotas.any? %>
-        <% rota.pontos_rotas.order(:sequencia).each do |ponto_rota| %>
-          RotaEditPage.adicionarPontoRota({
-            id: <%= ponto_rota.ponto.id %>,
-            nome: '<%= j ponto_rota.ponto.nome_cliente %>',
-            endereco: '<%= j ponto_rota.ponto.endereco %>',
-            lat: <%= ponto_rota.ponto.latitude || 0 %>,
-            lng: <%= ponto_rota.ponto.longitude || 0 %>
-          });
-        <% end %>
-        RotaEditPage.atualizarRota();
-      <% end %>
-
-      this.mapInitialized = true;
-
-    } catch (error) {
-      console.error("Erro ao inicializar o mapa:", error);
+      if (RotaForm.limparBtn) {
+        RotaForm.limparBtn.addEventListener('click', function() {
+          if (confirm('Tem certeza que deseja limpar toda a rota?')) {
+            RotaForm.limparRota();
+          }
+        });
+      }
     }
-  },
 
-  cleanup: function() {
-    // Remover todos os markers
-    if (this.globalMap) {
-      this.markers.forEach(m => this.globalMap.removeLayer(m.marker));
+    // Múltiplos pontos de entrada
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function() {
+        console.log('DOMContentLoaded disparado para formulário');
+        setTimeout(initializeFormElements, 100);
+      });
+    } else {
+      console.log('DOM já carregado para formulário, inicializando imediatamente');
+      setTimeout(initializeFormElements, 100);
     }
-    this.markers = [];
-    
-    // Remover linha da rota
-    if (this.routeLine && this.globalMap) {
-      this.globalMap.removeLayer(this.routeLine);
-      this.routeLine = null;
-    }
-    
-    // Limpar lista DOM
-    if (this.pontosLista) {
-      this.pontosLista.innerHTML = '<p class="text-sm text-gray-500 text-center" id="lista-vazia">Nenhum ponto adicionado à rota</p>';
-      this.listaVazia = document.getElementById('lista-vazia');
-    }
-    
-    // Limpar campos hidden
-    if (this.hiddenFields) {
-      this.hiddenFields.innerHTML = '';
-    }
-  }
-};
 
-document.addEventListener("turbo:load", function () {
-  // Inicializar elementos DOM
-  RotaEditPage.pontosSelect = document.getElementById('pontos-disponiveis');
-  RotaEditPage.adicionarBtn = document.getElementById('adicionar-ponto');
-  RotaEditPage.limparBtn = document.getElementById('limpar-rota');
-  RotaEditPage.pontosLista = document.getElementById('pontos-rota-lista');
-  RotaEditPage.listaVazia = document.getElementById('lista-vazia');
-  RotaEditPage.hiddenFields = document.getElementById('pontos-hidden-fields');
+    document.addEventListener("turbo:load", function() {
+      console.log('turbo:load disparado para formulário');
+      setTimeout(initializeFormElements, 100);
+    });
 
-  // Verifica se o mapa já foi inicializado
-  if (RotaEditPage.mapInitialized) {
-    console.log("Mapa já está inicializado.");
-    return;
-  }
+    // Limpar apenas marcadores na navegação, manter mapa
+    document.addEventListener("turbo:before-cache", function () {
+      console.log('turbo:before-cache - limpando marcadores do formulário');
+      if (RotaForm.instance) {
+        RotaForm.clearMarkersOnly();
+      }
+    });
 
-  // Inicializar o mapa ao carregar
-  RotaEditPage.initializeMap();
-
-  // Event Listeners
-  if (RotaEditPage.adicionarBtn) {
-    RotaEditPage.adicionarBtn.addEventListener('click', function() {
-      if (!RotaEditPage.pontosSelect) return;
-      
-      const selectedOption = RotaEditPage.pontosSelect.options[RotaEditPage.pontosSelect.selectedIndex];
-      if (selectedOption.value) {
-        const pontoData = {
-          id: selectedOption.value,
-          nome: selectedOption.dataset.nome,
-          endereco: selectedOption.dataset.endereco,
-          lat: parseFloat(selectedOption.dataset.lat) || 0,
-          lng: parseFloat(selectedOption.dataset.lng) || 0
-        };
-        
-        // Verificar se o ponto já foi adicionado (comparação mais robusta)
-        const pontoExistente = RotaEditPage.pontosRota.find(p => p.id == pontoData.id);
-        if (pontoExistente) {
-          alert('Este ponto já foi adicionado à rota!');
-          RotaEditPage.pontosSelect.selectedIndex = 0;
-          return;
-        }
-        
-        RotaEditPage.adicionarPontoRota(pontoData);
-        RotaEditPage.pontosSelect.selectedIndex = 0;
-      } else {
-        alert('Por favor, selecione um ponto para adicionar.');
+    document.addEventListener("turbo:before-visit", function () {
+      console.log('turbo:before-visit - limpando marcadores do formulário');
+      if (RotaForm.instance) {
+        RotaForm.clearMarkersOnly();
       }
     });
   }
 
-  if (RotaEditPage.limparBtn) {
-    RotaEditPage.limparBtn.addEventListener('click', function() {
-      if (confirm('Tem certeza que deseja limpar toda a rota?')) {
-        RotaEditPage.limparRota();
-      }
-    });
-  }
+  // Inicializar
+  setupFormEventListeners();
 
-  // Configurar Sortable para drag and drop
-  if (RotaEditPage.pontosLista) {
-    const sortable = Sortable.create(RotaEditPage.pontosLista, {
-      animation: 150,
-      ghostClass: 'bg-blue-100',
-      chosenClass: 'bg-blue-50',
-      dragClass: 'opacity-50',
-      filter: '#lista-vazia',
-      onEnd: function(evt) {
-        RotaEditPage.reordenarPontos();
-      }
-    });
-  }
-});
-
-// Destruir o mapa quando a navegação ocorrer
-document.addEventListener("turbo:before-cache", function () {
-  if (RotaEditPage.globalMap) {
-    RotaEditPage.cleanup();
-    RotaEditPage.globalMap.remove();
-    RotaEditPage.globalMap = null;
-    RotaEditPage.mapInitialized = false;
-  }
-});
-
-document.addEventListener("turbo:before-visit", function () {
-  if (RotaEditPage.globalMap) {
-    RotaEditPage.cleanup();
-    RotaEditPage.globalMap.remove();
-    RotaEditPage.globalMap = null;
-    RotaEditPage.mapInitialized = false;
-  }
-});
+})();
 </script>
 
 <style>

@@ -265,3 +265,103 @@
         initializeMap();
       });
     </script> %>
+
+<script>
+// Sistema global de controle de mapas
+window.MapManager = {
+  instances: {},
+  
+  // Limpar uma instância específica
+  clear: function(mapId) {
+    if (this.instances[mapId]) {
+      try {
+        this.instances[mapId].remove();
+        console.log(`Mapa ${mapId} removido com sucesso`);
+      } catch (error) {
+        console.warn(`Erro ao remover mapa ${mapId}:`, error);
+      }
+      delete this.instances[mapId];
+    }
+    
+    // Limpar também o container HTML
+    const container = document.getElementById(mapId);
+    if (container) {
+      container.innerHTML = '';
+      container._leaflet_id = null;
+      delete container._leaflet_id;
+    }
+  },
+  
+  // Limpar todas as instâncias
+  clearAll: function() {
+    Object.keys(this.instances).forEach(mapId => {
+      this.clear(mapId);
+    });
+    console.log('Todas as instâncias de mapa foram limpas');
+  },
+  
+  // Criar nova instância
+  create: function(mapId, initFunction) {
+    // Sempre limpar antes de criar
+    this.clear(mapId);
+    
+    try {
+      const mapInstance = initFunction();
+      if (mapInstance) {
+        this.instances[mapId] = mapInstance;
+        console.log(`Mapa ${mapId} criado com sucesso`);
+      }
+      return mapInstance;
+    } catch (error) {
+      console.error(`Erro ao criar mapa ${mapId}:`, error);
+      return null;
+    }
+  },
+  
+  // Verificar se existe
+  exists: function(mapId) {
+    return !!this.instances[mapId];
+  }
+};
+
+// Função para abrir o modal de logout
+function openLogoutModal() {
+  const modal = document.getElementById('logoutModal');
+  if (modal) {
+    modal.classList.remove('hidden');
+  }
+}
+
+// Função para fechar o modal de logout
+function closeLogoutModal() {
+  const modal = document.getElementById('logoutModal');
+  if (modal) {
+    modal.classList.add('hidden');
+  }
+}
+
+// Fechar modal ao pressionar ESC
+document.addEventListener('keydown', function(event) {
+  if (event.key === 'Escape') {
+    closeLogoutModal();
+  }
+});
+
+// Event listeners para Turbo
+document.addEventListener('turbo:before-visit', function() {
+  console.log('Turbo: Limpando mapas antes da navegação');
+  window.MapManager.clearAll();
+});
+
+document.addEventListener('turbo:before-cache', function() {
+  console.log('Turbo: Limpando mapas antes do cache');
+  window.MapManager.clearAll();
+});
+
+// Limpar ao sair da página
+window.addEventListener('beforeunload', function() {
+  window.MapManager.clearAll();
+});
+</script>
+</body>
+</html>

@@ -21,49 +21,51 @@ end
   end
 
   def create
-    @rota = Rota.new(rota_params)
-    
-    respond_to do |format|
-      if @rota.save
-        # Criar as associações com os pontos na sequência correta
-        if params[:rota][:ponto_ids].present?
-          params[:rota][:ponto_ids].each_with_index do |ponto_id, index|
-            next if ponto_id.blank?
-            @rota.pontos_rotas.create!(ponto_id: ponto_id, sequencia: index + 1)
-          end
+  @rota = Rota.new(rota_params)
+  
+  respond_to do |format|
+    if @rota.save
+      # Criar as associações com os pontos na sequência correta
+      if params[:rota][:ponto_ids].present?
+        params[:rota][:ponto_ids].each_with_index do |ponto_id, index|
+          next if ponto_id.blank?
+          @rota.pontos_rotas.create!(ponto_id: ponto_id, sequencia: index + 1)
         end
-        
-        format.html { redirect_to rota_path(@rota), notice: "Rota foi criada com sucesso." }
-        format.json { render :show, status: :created, location: @rota }
-      else
-        format.html { render :new, status: :unprocessable_entity }
-        format.json { render json: @rota.errors, status: :unprocessable_entity }
       end
+
+      format.html { redirect_to rota_path(@rota), notice: "Rota foi criada com sucesso." }
+      format.json { render :show, status: :created, location: @rota }
+    else
+      format.html { render :new, status: :unprocessable_entity }
+      format.json { render json: @rota.errors, status: :unprocessable_entity }
     end
   end
+end
+
 
   def update
-    # Remover associações existentes
-    @rota.pontos_rotas.destroy_all
-    
-    respond_to do |format|
-      if @rota.update(rota_params)
-        # Recriar as associações com os pontos na sequência correta
-        if params[:rota][:ponto_ids].present?
-          params[:rota][:ponto_ids].each_with_index do |ponto_id, index|
-            next if ponto_id.blank?
-            @rota.pontos_rotas.create!(ponto_id: ponto_id, sequencia: index + 1)
-          end
+  # Remover associações existentes
+  @rota.pontos_rotas.destroy_all
+
+  respond_to do |format|
+    if @rota.update(rota_params)
+      # Recriar as associações com os pontos na sequência correta
+      if params[:rota][:pontos_ids].present?
+        params[:rota][:pontos_ids].each_with_index do |ponto_id, index|
+          next if ponto_id.blank?
+          @rota.pontos_rotas.create!(ponto_id: ponto_id, sequencia: index + 1)
         end
-        
-        format.html { redirect_to rota_path(@rota), notice: "Rota foi atualizada com sucesso." }
-        format.json { render :show, status: :ok, location: @rota }
-      else
-        format.html { render :edit, status: :unprocessable_entity }
-        format.json { render json: @rota.errors, status: :unprocessable_entity }
       end
+
+      format.html { redirect_to rota_path(@rota), notice: "Rota foi atualizada com sucesso." }
+      format.json { render :show, status: :ok, location: @rota }
+    else
+      format.html { render :edit, status: :unprocessable_entity }
+      format.json { render json: @rota.errors, status: :unprocessable_entity }
     end
   end
+end
+
 
   def destroy
     @rota.destroy!
@@ -80,7 +82,8 @@ end
     @rota = Rota.find(params[:id])
   end
 
-  def rota_params
-    params.require(:rota).permit(:nome_rota)
-  end
+ def rota_params
+  params.require(:rota).permit(:nome_rota, ponto_ids: [])
+end
+
 end
