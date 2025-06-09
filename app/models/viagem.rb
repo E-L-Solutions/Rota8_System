@@ -46,23 +46,4 @@ class Viagem < ApplicationRecord
       'text-gray-600'
     end
   end
-
-  # Métodos para confirmação de exclusão
-  def dependency_summary
-    dependencies = []
-    dependencies << "#{checkins.count} check-in(s)" if checkins.count > 0
-    dependencies << "#{ocorrencias.count} ocorrência(s)" if ocorrencias.count > 0
-    dependencies << "#{despesas.count} despesa(s)" if despesas.count > 0
-    dependencies.join(", ")
-  end
-
-  def destroy
-    # Remover as associações diretamente relacionadas
-    usuarios_viagens.destroy_all
-    checkins.destroy_all
-    ocorrencias.destroy_all
-    despesas.destroy_all
-
-    super
-  end
 end

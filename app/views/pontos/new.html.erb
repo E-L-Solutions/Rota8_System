@@ -20,35 +20,148 @@
     </div>
   </div>
 
-    <!-- Formulário -->
-    <div class="bg-white shadow-sm rounded-lg">
-      <div class="px-6 py-6">
-        <% if @ponto.errors.any? %>
-          <div class="mb-6 bg-red-50 border-l-4 border-red-400 p-4">
-            <div class="flex">
-              <div class="flex-shrink-0">
-                <svg class="h-5 w-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                </svg>
-              </div>
-              <div class="ml-3">
-                <h3 class="text-sm font-medium text-red-800">
-                  Erro<%= @ponto.errors.count > 1 ? 's' : '' %> encontrado<%= @ponto.errors.count > 1 ? 's' : '' %>:
-                </h3>
-                <div class="mt-2 text-sm text-red-700">
-                  <ul class="list-disc list-inside space-y-1">
-                    <% @ponto.errors.full_messages.each do |msg| %>
-                      <li><%= msg %></li>
-                    <% end %>
-                  </ul>
-                </div>
+
+  <div class="bg-white shadow-sm rounded-lg">
+    <div class="px-6 py-6">
+      <% if @ponto.errors.any? %>
+        <div class="mb-6 bg-red-50 border-l-4 border-red-400 p-4">
+          <div class="flex">
+            <div class="flex-shrink-0">
+              <svg class="h-5 w-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </div>
+            <div class="ml-3">
+              <h3 class="text-sm font-medium text-red-800">
+                Erro<%= @ponto.errors.count > 1 ? 's' : '' %> encontrado<%= @ponto.errors.count > 1 ? 's' : '' %>:
+              </h3>
+              <div class="mt-2 text-sm text-red-700">
+                <ul class="list-disc list-inside space-y-1">
+                  <% @ponto.errors.full_messages.each do |msg| %>
+                    <li><%= msg %></li>
+                  <% end %>
+                </ul>
               </div>
             </div>
           </div>
-        <% end %>
+        </div>
+      <% end %>
 
-        <%= render 'form', ponto: @ponto %>
-      </div>
+     
+      <%= render 'form', ponto: @ponto %>
     </div>
   </div>
 </div>
+
+
+
+
+<script>
+let globalMap; 
+let mapInitialized = false; 
+
+document.addEventListener("turbo:load", function () {
+  
+  if (globalMap) {
+    console.log("Mapa já está inicializado.");
+    return; 
+  }
+
+  const latInput = document.getElementById("latitude-input");
+  const lngInput = document.getElementById("longitude-input");
+  const addressInput = document.getElementById("ponto_endereco");
+
+
+  function initializeMap() {
+    try {
+  
+      globalMap = L.map("map").setView([latInput.value || -11.409874, lngInput.value || -51.9253], 5);
+
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors"
+      }).addTo(globalMap);
+
+      let marker;
+
+      
+      function addMarker(lat, lng) {
+        if (marker) {
+          marker.setLatLng([lat, lng]);  
+        } else {
+          marker = L.marker([lat, lng], { draggable: true }).addTo(globalMap);  
+          
+          
+          marker.on('dragend', function (e) {
+            const { lat, lng } = e.target.getLatLng();
+            latInput.value = lat.toFixed(7);  
+            lngInput.value = lng.toFixed(7);  
+            getAddressFromCoordinates(lat, lng); 
+          });
+        }
+
+        latInput.value = lat.toFixed(7);  
+        lngInput.value = lng.toFixed(7);  
+
+        getAddressFromCoordinates(lat, lng);
+      }
+
+      globalMap.on("click", function (e) {
+        const { lat, lng } = e.latlng;
+        addMarker(lat, lng);  
+      });
+
+   
+      if (latInput.value && lngInput.value) {
+        addMarker(parseFloat(latInput.value), parseFloat(lngInput.value));
+      }
+
+    
+      function getAddressFromCoordinates(lat, lng) {
+        const geocodeUrl = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&addressdetails=1`;
+
+        fetch(geocodeUrl)
+          .then(response => response.json())
+          .then(data => {
+            if (data && data.address) {
+              const address = data.address;
+              const fullAddress = [
+                address.road || '',
+                address.suburb || '',
+                address.city || '',
+                address.state || '',
+                address.country || ''
+              ].filter(Boolean).join(", "); // Junta os componentes do endereço
+              
+              addressInput.value = fullAddress || "Endereço não encontrado";
+            } else {
+              addressInput.value = "Endereço não encontrado";
+            }
+          })
+          .catch(error => {
+            console.error("Erro ao buscar o endereço:", error);
+            addressInput.value = "Erro ao obter endereço";
+          });
+      }
+
+      mapInitialized = true; 
+
+    } catch (error) {
+      console.error("Erro ao inicializar o mapa:", error);
+      addressInput.value = "Erro ao inicializar o mapa";
+    }
+  }
+
+ 
+  initializeMap();
+});
+
+
+
+document.addEventListener("turbo:before-cache", function () {
+  if (globalMap) {
+    globalMap.remove(); 
+    globalMap = null; 
+  }
+});
+
+</script>

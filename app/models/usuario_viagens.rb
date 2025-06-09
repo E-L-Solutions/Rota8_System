@@ -1,10 +1,10 @@
 class UsuarioViagem < ApplicationRecord
   self.table_name = 'usuarios_viagens'
-  
+
   belongs_to :usuario
   belongs_to :viagem
 
-  # Validação para garantir que a data_entrada seja obrigatória
+  validates :papel, presence: true
   validates :data_entrada, presence: true
 
   enum papel: {

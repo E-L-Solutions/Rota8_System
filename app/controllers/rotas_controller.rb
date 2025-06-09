@@ -1,92 +1,86 @@
 class RotasController < ApplicationController
-  before_action :set_rota, only: [:show, :edit, :update, :destroy]
+  before_action :authenticate_usuario!
+  before_action :set_rota, only: %i[ show edit update destroy ]
 
-  # GET /rotas
-  # GET /rotas.json
   def index
-    @rotas = Rota.all
+    @rotas = Rota.includes(:pontos).order(:nome_rota)
   end
 
-  # GET /rotas/1
-  # GET /rotas/1.json
-  def show
-  end
+  # Exemplo no controlador de Rotas (rotas_controller.rb)
+def show
+  @rota = Rota.find(params[:id])
+  @pontos = @rota.pontos_rotas  # Supondo que a associação seja chamada de 'pontos_rotas'
+end
 
-  # GET /rotas/new
+
   def new
     @rota = Rota.new
   end
 
-  # GET /rotas/1/edit
   def edit
   end
 
-  # POST /rotas
-  # POST /rotas.json
   def create
     @rota = Rota.new(rota_params)
-
+    
     respond_to do |format|
       if @rota.save
-        format.html { redirect_to @rota, notice: 'Rota was successfully created.' }
+        # Criar as associações com os pontos na sequência correta
+        if params[:rota][:ponto_ids].present?
+          params[:rota][:ponto_ids].each_with_index do |ponto_id, index|
+            next if ponto_id.blank?
+            @rota.pontos_rotas.create!(ponto_id: ponto_id, sequencia: index + 1)
+          end
+        end
+        
+        format.html { redirect_to rota_path(@rota), notice: "Rota foi criada com sucesso." }
         format.json { render :show, status: :created, location: @rota }
       else
-        format.html { render :new }
+        format.html { render :new, status: :unprocessable_entity }
         format.json { render json: @rota.errors, status: :unprocessable_entity }
       end
     end
   end
 
-  # PATCH/PUT /rotas/1
-  # PATCH/PUT /rotas/1.json
   def update
+    # Remover associações existentes
+    @rota.pontos_rotas.destroy_all
+    
     respond_to do |format|
       if @rota.update(rota_params)
-        format.html { redirect_to @rota, notice: 'Rota was successfully updated.' }
+        # Recriar as associações com os pontos na sequência correta
+        if params[:rota][:ponto_ids].present?
+          params[:rota][:ponto_ids].each_with_index do |ponto_id, index|
+            next if ponto_id.blank?
+            @rota.pontos_rotas.create!(ponto_id: ponto_id, sequencia: index + 1)
+          end
+        end
+        
+        format.html { redirect_to rota_path(@rota), notice: "Rota foi atualizada com sucesso." }
         format.json { render :show, status: :ok, location: @rota }
       else
-        format.html { render :edit }
+        format.html { render :edit, status: :unprocessable_entity }
         format.json { render json: @rota.errors, status: :unprocessable_entity }
       end
     end
   end
 
-  # DELETE /rotas/1
-  # DELETE /rotas/1.json
   def destroy
-    @rota.destroy
+    @rota.destroy!
+
     respond_to do |format|
-      format.html { redirect_to rotas_url, notice: 'Rota was successfully destroyed.' }
+      format.html { redirect_to rotas_path, status: :see_other, notice: "Rota foi excluída com sucesso." }
       format.json { head :no_content }
     end
   end
 
-  def show_details
+  private
+
+  def set_rota
     @rota = Rota.find(params[:id])
-    pontos_ordenados = @rota.pontos_rotas.includes(:ponto).order(:sequencia).map do |pr|
-      {
-        id: pr.ponto.id,
-        nome: pr.ponto.nome_cliente,
-        endereco: pr.ponto.endereco,
-        sequencia: pr.sequencia
-      }
-    end
-    
-    render json: {
-      id: @rota.id,
-      nome: @rota.nome_rota,
-      pontos: pontos_ordenados
-    }
   end
 
-  private
-    # Use callbacks to share common setup or constraints between actions.
-    def set_rota
-      @rota = Rota.find(params[:id])
-    end
-
-    # Never trust parameters from the scary internet, only allow the white list through.
-    def rota_params
-      params.require(:rota).permit(:nome_rota)
-    end
+  def rota_params
+    params.require(:rota).permit(:nome_rota)
+  end
 end

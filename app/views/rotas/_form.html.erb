@@ -1,113 +1,475 @@
-<%= form_with(model: rota, url: rota.persisted? ? rota_path(rota) : rotas_path, local: true, data: { turbo: false },class: "space-y-4") do |f| %>
-  <div class="grid grid-cols-1 gap-4">
-    <div>
-      <%= f.label :nome_rota, "Nome da Rota", class: "block text-sm font-medium text-gray-700 mb-1" %>
-      <%= f.text_field :nome_rota, 
-          autofocus: true,
-          class: "w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500",
-          placeholder: "Digite o nome da rota" %>
-      <% if rota.errors[:nome_rota].any? %>
-        <p class="mt-1 text-sm text-red-600"><%= rota.errors[:nome_rota].first %></p>
-      <% end %>
-    </div>
-
-    <div>
-      <label class="block text-sm font-medium text-gray-700 mb-2">Pontos da Rota</label>
-      
-      <div id="pontos-container" class="space-y-4">
-        <% if rota.pontos_rotas.any? %>
-          <% rota.pontos_rotas.order(:sequencia).each_with_index do |ponto_rota, index| %>
-            <div class="flex items-center space-x-2 ponto-item">
-              <div class="flex-shrink-0 w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center">
-                <span class="text-sm font-medium text-emerald-600 sequencia-numero"><%= index + 1 %></span>
-              </div>
-              
-              <%= select_tag "rota[ponto_ids][]", 
-                  options_from_collection_for_select(Ponto.all, :id, :nome_cliente, ponto_rota.ponto_id),
-                  { class: "flex-1 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500" } %>
-              
-              <button type="button" class="remove-ponto px-3 py-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-md transition-colors">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                </svg>
-              </button>
-            </div>
-          <% end %>
-        <% end %>
+<%= form_with(model: rota, url: rota.persisted? ? rota_path(rota) : rotas_path, local: true, html: { class: "space-y-6" }) do |form| %>
+  <% if rota.errors.any? %>
+    <div class="rounded-md bg-red-50 p-4">
+      <div class="flex">
+        <div class="flex-shrink-0">
+          <svg class="h-5 w-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+          </svg>
+        </div>
+        <div class="ml-3">
+          <h3 class="text-sm font-medium text-red-800">
+            <%= pluralize(rota.errors.count, "erro") %> encontrado<%= rota.errors.count > 1 ? 's' : '' %>:
+          </h3>
+          <div class="mt-2 text-sm text-red-700">
+            <ul class="list-disc list-inside space-y-1">
+              <% rota.errors.full_messages.each do |message| %>
+                <li><%= message %></li>
+              <% end %>
+            </ul>
+          </div>
+        </div>
       </div>
+    </div>
+  <% end %>
 
-      <button type="button" id="add-ponto" class="mt-4 inline-flex items-center px-4 py-2 border border-emerald-300 text-sm font-medium rounded-md text-emerald-700 bg-emerald-50 hover:bg-emerald-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 transition-colors">
-        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-        </svg>
-        Adicionar Ponto
-      </button>
+  <div class="bg-white shadow-sm ring-1 ring-gray-900/5 sm:rounded-xl">
+    <div class="px-4 py-6 sm:p-8">
+      <div class="grid max-w-2xl grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6">
+        
+        <!-- Nome da Rota -->
+        <div class="sm:col-span-4">
+          <%= form.label :nome_rota, "Nome da Rota", class: "block text-sm font-medium leading-6 text-gray-900" %>
+          <div class="mt-2">
+            <%= form.text_field :nome_rota, 
+                class: "block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-emerald-600 sm:text-sm sm:leading-6",
+                placeholder: "Digite o nome da rota" %>
+          </div>
+        </div>
+
+      </div>
     </div>
   </div>
 
-  <div class="flex items-center justify-end space-x-3 pt-6 border-t border-gray-200">
+  <!-- Seção do Mapa e Pontos -->
+  <div class="bg-white shadow-sm ring-1 ring-gray-900/5 sm:rounded-xl">
+    <div class="px-4 py-6 sm:p-8">
+      <h3 class="text-base font-semibold leading-7 text-gray-900 mb-4">Configurar Pontos da Rota</h3>
+      
+      <!-- Controles -->
+      <div class="mb-4 flex flex-wrap gap-3">
+        <select id="pontos-disponiveis" class="rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-emerald-600 sm:text-sm sm:leading-6">
+          <option value="">Selecione um ponto para adicionar</option>
+          <% Ponto.ativos.each do |ponto| %>
+            <option value="<%= ponto.id %>" 
+                    data-lat="<%= ponto.latitude %>" 
+                    data-lng="<%= ponto.longitude %>"
+                    data-nome="<%= j ponto.nome_cliente %>"
+                    data-endereco="<%= j ponto.endereco %>">
+              <%= ponto.nome_cliente %> - <%= ponto.endereco %>
+            </option>
+          <% end %>
+        </select>
+        
+        <button type="button" id="adicionar-ponto" class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500">
+          <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+          </svg>
+          Adicionar Ponto
+        </button>
+        
+        <button type="button" id="limpar-rota" class="inline-flex items-center px-3 py-2 border border-gray-300 text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500">
+          <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+          </svg>
+          Limpar Rota
+        </button>
+      </div>
+
+      <!-- Mapa -->
+      <div id="map" class="w-full h-96 mb-6 rounded-lg border border-gray-300"></div>
+
+      <!-- Lista de Pontos da Rota -->
+      <div class="mb-6">
+        <h4 class="text-sm font-medium text-gray-900 mb-3">Pontos da Rota (arraste para reordenar)</h4>
+        <div id="pontos-rota-lista" class="space-y-2 min-h-[50px] p-3 border-2 border-dashed border-gray-300 rounded-lg">
+          <p class="text-sm text-gray-500 text-center" id="lista-vazia">Nenhum ponto adicionado à rota</p>
+        </div>
+      </div>
+
+      <!-- Campos hidden para os pontos -->
+      <div id="pontos-hidden-fields"></div>
+    </div>
+  </div>
+
+  <!-- Botões de Ação -->
+  <div class="flex items-center justify-end gap-x-6">
     <%= link_to "Cancelar", rotas_path, 
-        class: "px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 transition-colors" %>
-    
-    <%= f.submit rota.persisted? ? "Atualizar Rota" : "Criar Rota", 
-        class: "px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 transition-colors" %>
+        class: "text-sm font-semibold leading-6 text-gray-900 hover:text-gray-700" %>
+    <%= form.submit rota.persisted? ? "Atualizar Rota" : "Criar Rota", 
+        class: "rounded-md bg-emerald-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600" %>
   </div>
 <% end %>
 
+<!-- Incluir Leaflet CSS e JS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-  const pontosContainer = document.getElementById('pontos-container');
-  const addPontoBtn = document.getElementById('add-ponto');
-  
-  // Opções de pontos para o select
-  const pontosOptions = '<%= j options_from_collection_for_select(Ponto.all, :id, :nome_cliente) %>';
-  
-  function updateSequenceNumbers() {
-    const items = pontosContainer.querySelectorAll('.ponto-item');
-    items.forEach((item, index) => {
-      const sequenciaSpan = item.querySelector('.sequencia-numero');
-      if (sequenciaSpan) {
-        sequenciaSpan.textContent = index + 1;
-      }
-    });
-  }
-  
-  function createPontoItem() {
-    const div = document.createElement('div');
-    div.className = 'flex items-center space-x-2 ponto-item';
-    div.innerHTML = `
-      <div class="flex-shrink-0 w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center">
-        <span class="text-sm font-medium text-emerald-600 sequencia-numero">1</span>
+window.RotaEditPage = {
+  globalMap: null,
+  mapInitialized: false,
+  pontosRota: [],
+  markers: [],
+  routeLine: null,
+  pontoCounter: 0,
+
+  pontosSelect: null,
+  adicionarBtn: null,
+  limparBtn: null,
+  pontosLista: null,
+  listaVazia: null,
+  hiddenFields: null,
+
+  adicionarPontoRota: function(pontoData) {
+    this.pontosRota.push(pontoData);
+    
+    // Criar item na lista
+    const item = document.createElement('div');
+    item.className = 'flex items-center justify-between p-3 bg-gray-50 rounded-lg border cursor-move';
+    item.dataset.pontoId = pontoData.id;
+    item.innerHTML = `
+      <div class="flex items-center space-x-3">
+        <div class="flex-shrink-0">
+          <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+          </svg>
+        </div>
+        <div>
+          <p class="text-sm font-medium text-gray-900">${pontoData.nome}</p>
+          <p class="text-xs text-gray-500">${pontoData.endereco}</p>
+        </div>
       </div>
-      
-      <select name="rota[ponto_ids][]" class="flex-1 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500">
-        <option value="">Selecione um ponto</option>
-        ${pontosOptions}
-      </select>
-      
-      <button type="button" class="remove-ponto px-3 py-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-md transition-colors">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+      <button type="button" class="text-red-600 hover:text-red-800" onclick="RotaEditPage.removerPonto('${pontoData.id}')">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
         </svg>
       </button>
     `;
-    return div;
-  }
-  
-  addPontoBtn.addEventListener('click', function() {
-    const newItem = createPontoItem();
-    pontosContainer.appendChild(newItem);
-    updateSequenceNumbers();
-  });
-  
-  pontosContainer.addEventListener('click', function(e) {
-    if (e.target.closest('.remove-ponto')) {
-      e.target.closest('.ponto-item').remove();
-      updateSequenceNumbers();
+    
+    this.pontosLista.appendChild(item);
+    if (this.listaVazia) this.listaVazia.style.display = 'none';
+    
+    // Adicionar marker no mapa
+    if (pontoData.lat && pontoData.lng && this.globalMap) {
+      const marker = L.marker([pontoData.lat, pontoData.lng])
+        .addTo(this.globalMap)
+        .bindPopup(`<strong>${pontoData.nome}</strong><br>${pontoData.endereco}`);
+      
+      this.markers.push({ id: pontoData.id, marker: marker });
     }
-  });
-  
-  // Atualizar números de sequência no carregamento
-  updateSequenceNumbers();
+    
+    this.atualizarHiddenFields();
+    this.atualizarRota(); // Adicionar esta linha
+  },
+
+  removerPonto: function(pontoId) {
+    // Remover da lista
+    this.pontosRota = this.pontosRota.filter(p => p.id != pontoId);
+    
+    // Remover item da DOM
+    const item = this.pontosLista.querySelector(`[data-ponto-id="${pontoId}"]`);
+    if (item) item.remove();
+    
+    // Remover marker do mapa
+    const markerObj = this.markers.find(m => m.id == pontoId);
+    if (markerObj && this.globalMap) {
+      this.globalMap.removeLayer(markerObj.marker);
+      this.markers = this.markers.filter(m => m.id != pontoId);
+    }
+    
+    // Mostrar mensagem se lista vazia
+    if (this.pontosRota.length === 0 && this.listaVazia) {
+      this.listaVazia.style.display = 'block';
+    }
+    
+    this.atualizarHiddenFields();
+    this.atualizarRota(); // Garantir que a rota seja atualizada
+  },
+
+  reordenarPontos: function() {
+    const items = Array.from(this.pontosLista.querySelectorAll('[data-ponto-id]'));
+    const novaOrdem = items.map(item => item.dataset.pontoId);
+    
+    // Reordenar array pontosRota
+    const pontosReordenados = [];
+    novaOrdem.forEach(id => {
+      const ponto = this.pontosRota.find(p => p.id === id);
+      if (ponto) pontosReordenados.push(ponto);
+    });
+    
+    this.pontosRota = pontosReordenados;
+    this.atualizarRota();
+    this.atualizarHiddenFields();
+  },
+
+  atualizarRota: function() {
+    if (!this.globalMap) return;
+    
+    // Remover linha anterior
+    if (this.routeLine) {
+      this.globalMap.removeLayer(this.routeLine);
+      this.routeLine = null;
+    }
+    
+    // Criar nova linha se há pontos suficientes
+    if (this.pontosRota.length >= 2) {
+      const latlngs = this.pontosRota
+        .filter(p => p.lat && p.lng && !isNaN(p.lat) && !isNaN(p.lng))
+        .map(p => [parseFloat(p.lat), parseFloat(p.lng)]);
+      
+      if (latlngs.length >= 2) {
+        this.routeLine = L.polyline(latlngs, {
+          color: '#059669',
+          weight: 4,
+          opacity: 0.8,
+          dashArray: '5, 10',
+          className: 'animated-route'
+        }).addTo(this.globalMap);
+        
+        // Ajustar zoom para mostrar toda a rota
+        try {
+          this.globalMap.fitBounds(this.routeLine.getBounds(), { padding: [20, 20] });
+        } catch (error) {
+          console.log('Erro ao ajustar bounds:', error);
+        }
+      }
+    }
+    
+    // Se há apenas um ponto, centralizar no ponto
+    else if (this.pontosRota.length === 1 && this.pontosRota[0].lat && this.pontosRota[0].lng) {
+      this.globalMap.setView([parseFloat(this.pontosRota[0].lat), parseFloat(this.pontosRota[0].lng)], 15);
+    }
+  },
+
+  atualizarHiddenFields: function() {
+    if (!this.hiddenFields) return;
+    
+    this.hiddenFields.innerHTML = '';
+    this.pontosRota.forEach((ponto, index) => {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = 'rota[ponto_ids][]';
+      input.value = ponto.id;
+      this.hiddenFields.appendChild(input);
+    });
+  },
+
+  limparRota: function() {
+    // Limpar arrays
+    this.pontosRota = [];
+    
+    // Remover todos os markers
+    if (this.globalMap) {
+      this.markers.forEach(m => this.globalMap.removeLayer(m.marker));
+    }
+    this.markers = [];
+    
+    // Remover linha da rota
+    if (this.routeLine && this.globalMap) {
+      this.globalMap.removeLayer(this.routeLine);
+      this.routeLine = null;
+    }
+    
+    // Limpar lista DOM
+    if (this.pontosLista) {
+      this.pontosLista.innerHTML = '<p class="text-sm text-gray-500 text-center" id="lista-vazia">Nenhum ponto adicionado à rota</p>';
+      this.listaVazia = document.getElementById('lista-vazia');
+    }
+    
+    // Limpar campos hidden
+    if (this.hiddenFields) {
+      this.hiddenFields.innerHTML = '';
+    }
+    
+    // Reset select
+    if (this.pontosSelect) {
+      this.pontosSelect.selectedIndex = 0;
+    }
+  },
+
+  initializeMap: function() {
+    try {
+      // Inicia o mapa com valores padrão se não estiver já inicializado
+      this.globalMap = L.map("map").setView([-15.7801, -47.9292], 4); // Centro do Brasil
+
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors"
+      }).addTo(this.globalMap);
+
+      // Configurar Sortable para drag and drop
+      if (this.pontosLista) {
+        const sortable = Sortable.create(this.pontosLista, {
+          animation: 150,
+          ghostClass: 'bg-blue-100',
+          chosenClass: 'bg-blue-50',
+          dragClass: 'opacity-50',
+          filter: '#lista-vazia',
+          onEnd: function(evt) {
+            RotaEditPage.reordenarPontos();
+          }
+        });
+      }
+
+      // Carregar pontos existentes (para edição)
+      <% if rota.persisted? && rota.pontos_rotas.any? %>
+        <% rota.pontos_rotas.order(:sequencia).each do |ponto_rota| %>
+          RotaEditPage.adicionarPontoRota({
+            id: <%= ponto_rota.ponto.id %>,
+            nome: '<%= j ponto_rota.ponto.nome_cliente %>',
+            endereco: '<%= j ponto_rota.ponto.endereco %>',
+            lat: <%= ponto_rota.ponto.latitude || 0 %>,
+            lng: <%= ponto_rota.ponto.longitude || 0 %>
+          });
+        <% end %>
+        RotaEditPage.atualizarRota();
+      <% end %>
+
+      this.mapInitialized = true;
+
+    } catch (error) {
+      console.error("Erro ao inicializar o mapa:", error);
+    }
+  },
+
+  cleanup: function() {
+    // Remover todos os markers
+    if (this.globalMap) {
+      this.markers.forEach(m => this.globalMap.removeLayer(m.marker));
+    }
+    this.markers = [];
+    
+    // Remover linha da rota
+    if (this.routeLine && this.globalMap) {
+      this.globalMap.removeLayer(this.routeLine);
+      this.routeLine = null;
+    }
+    
+    // Limpar lista DOM
+    if (this.pontosLista) {
+      this.pontosLista.innerHTML = '<p class="text-sm text-gray-500 text-center" id="lista-vazia">Nenhum ponto adicionado à rota</p>';
+      this.listaVazia = document.getElementById('lista-vazia');
+    }
+    
+    // Limpar campos hidden
+    if (this.hiddenFields) {
+      this.hiddenFields.innerHTML = '';
+    }
+  }
+};
+
+document.addEventListener("turbo:load", function () {
+  // Inicializar elementos DOM
+  RotaEditPage.pontosSelect = document.getElementById('pontos-disponiveis');
+  RotaEditPage.adicionarBtn = document.getElementById('adicionar-ponto');
+  RotaEditPage.limparBtn = document.getElementById('limpar-rota');
+  RotaEditPage.pontosLista = document.getElementById('pontos-rota-lista');
+  RotaEditPage.listaVazia = document.getElementById('lista-vazia');
+  RotaEditPage.hiddenFields = document.getElementById('pontos-hidden-fields');
+
+  // Verifica se o mapa já foi inicializado
+  if (RotaEditPage.mapInitialized) {
+    console.log("Mapa já está inicializado.");
+    return;
+  }
+
+  // Inicializar o mapa ao carregar
+  RotaEditPage.initializeMap();
+
+  // Event Listeners
+  if (RotaEditPage.adicionarBtn) {
+    RotaEditPage.adicionarBtn.addEventListener('click', function() {
+      if (!RotaEditPage.pontosSelect) return;
+      
+      const selectedOption = RotaEditPage.pontosSelect.options[RotaEditPage.pontosSelect.selectedIndex];
+      if (selectedOption.value) {
+        const pontoData = {
+          id: selectedOption.value,
+          nome: selectedOption.dataset.nome,
+          endereco: selectedOption.dataset.endereco,
+          lat: parseFloat(selectedOption.dataset.lat) || 0,
+          lng: parseFloat(selectedOption.dataset.lng) || 0
+        };
+        
+        // Verificar se o ponto já foi adicionado (comparação mais robusta)
+        const pontoExistente = RotaEditPage.pontosRota.find(p => p.id == pontoData.id);
+        if (pontoExistente) {
+          alert('Este ponto já foi adicionado à rota!');
+          RotaEditPage.pontosSelect.selectedIndex = 0;
+          return;
+        }
+        
+        RotaEditPage.adicionarPontoRota(pontoData);
+        RotaEditPage.pontosSelect.selectedIndex = 0;
+      } else {
+        alert('Por favor, selecione um ponto para adicionar.');
+      }
+    });
+  }
+
+  if (RotaEditPage.limparBtn) {
+    RotaEditPage.limparBtn.addEventListener('click', function() {
+      if (confirm('Tem certeza que deseja limpar toda a rota?')) {
+        RotaEditPage.limparRota();
+      }
+    });
+  }
+
+  // Configurar Sortable para drag and drop
+  if (RotaEditPage.pontosLista) {
+    const sortable = Sortable.create(RotaEditPage.pontosLista, {
+      animation: 150,
+      ghostClass: 'bg-blue-100',
+      chosenClass: 'bg-blue-50',
+      dragClass: 'opacity-50',
+      filter: '#lista-vazia',
+      onEnd: function(evt) {
+        RotaEditPage.reordenarPontos();
+      }
+    });
+  }
+});
+
+// Destruir o mapa quando a navegação ocorrer
+document.addEventListener("turbo:before-cache", function () {
+  if (RotaEditPage.globalMap) {
+    RotaEditPage.cleanup();
+    RotaEditPage.globalMap.remove();
+    RotaEditPage.globalMap = null;
+    RotaEditPage.mapInitialized = false;
+  }
+});
+
+document.addEventListener("turbo:before-visit", function () {
+  if (RotaEditPage.globalMap) {
+    RotaEditPage.cleanup();
+    RotaEditPage.globalMap.remove();
+    RotaEditPage.globalMap = null;
+    RotaEditPage.mapInitialized = false;
+  }
 });
 </script>
+
+<style>
+.custom-show-marker {
+  background: transparent !important;
+  border: none !important;
+}
+
+#map {
+  min-height: 384px;
+}
+
+.animated-route {
+  stroke-dasharray: 10, 10;
+  stroke-dashoffset: 0;
+  animation: dash 5s linear forwards infinite;
+}
+
+@keyframes dash {
+  to {
+    stroke-dashoffset: 100;
+  }
+}
+</style>

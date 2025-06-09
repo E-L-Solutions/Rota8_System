@@ -10,14 +10,7 @@
           </p>
         </div>
         <div class="flex space-x-3">
-          <%= link_to @ponto, 
-              class: "inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500" do %>
-            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-            </svg>
-            Visualizar
-          <% end %>
+         
           <%= link_to pontos_path, 
               class: "inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500" do %>
             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -61,3 +54,112 @@
     </div>
   </div>
 </div>
+
+<script>
+let globalMap; // Declaração global do mapa
+let mapInitialized = false; // Flag para verificar se o mapa foi inicializado
+
+document.addEventListener("turbo:load", function () {
+  // Verifica se o mapa já foi inicializado
+  if (globalMap) {
+    console.log("Mapa já está inicializado.");
+    return; // Se o mapa já estiver inicializado, não faz nada
+  }
+
+  const latInput = document.getElementById("latitude-input");
+  const lngInput = document.getElementById("longitude-input");
+  const addressInput = document.getElementById("ponto_endereco");
+
+  // Função para inicializar o mapa
+  function initializeMap() {
+    try {
+      // Inicia o mapa com valores padrão se não estiver já inicializado
+      globalMap = L.map("map").setView([latInput.value || -11.409874, lngInput.value || -51.9253], 5);
+
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors"
+      }).addTo(globalMap);
+
+      let marker;
+
+      // Função para adicionar ou atualizar o marcador no mapa
+      function addMarker(lat, lng) {
+        if (marker) {
+          marker.setLatLng([lat, lng]);  // Atualiza o marcador
+        } else {
+          marker = L.marker([lat, lng], { draggable: true }).addTo(globalMap);  // Cria um novo marcador
+          
+          // Adiciona evento para atualizar a latitude e longitude ao arrastar
+          marker.on('dragend', function (e) {
+            const { lat, lng } = e.target.getLatLng();
+            latInput.value = lat.toFixed(7);  // Atualiza o campo de latitude
+            lngInput.value = lng.toFixed(7);  // Atualiza o campo de longitude
+            getAddressFromCoordinates(lat, lng); // Atualiza o endereço com as novas coordenadas
+          });
+        }
+
+        latInput.value = lat.toFixed(7);  // Preenche o campo de latitude
+        lngInput.value = lng.toFixed(7);  // Preenche o campo de longitude
+
+        getAddressFromCoordinates(lat, lng); // Chama a função para preencher o campo de endereço
+      }
+
+      globalMap.on("click", function (e) {
+        const { lat, lng } = e.latlng;
+        addMarker(lat, lng);  // Atualiza ou cria o marcador
+      });
+
+      // Se já houver valores de latitude e longitude, inicializa o marcador
+      if (latInput.value && lngInput.value) {
+        addMarker(parseFloat(latInput.value), parseFloat(lngInput.value));
+      }
+
+      // Função para buscar o endereço a partir das coordenadas
+      function getAddressFromCoordinates(lat, lng) {
+        const geocodeUrl = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&addressdetails=1`;
+
+        fetch(geocodeUrl)
+          .then(response => response.json())
+          .then(data => {
+            if (data && data.address) {
+              const address = data.address;
+              const fullAddress = [
+                address.road || '',
+                address.suburb || '',
+                address.city || '',
+                address.state || '',
+                address.country || ''
+              ].filter(Boolean).join(", "); // Junta os componentes do endereço
+              
+              addressInput.value = fullAddress || "Endereço não encontrado";
+            } else {
+              addressInput.value = "Endereço não encontrado";
+            }
+          })
+          .catch(error => {
+            console.error("Erro ao buscar o endereço:", error);
+            addressInput.value = "Erro ao obter endereço";
+          });
+      }
+
+      mapInitialized = true; // Marca o mapa como inicializado
+
+    } catch (error) {
+      console.error("Erro ao inicializar o mapa:", error);
+      addressInput.value = "Erro ao inicializar o mapa";
+    }
+  }
+
+  // Inicializar o mapa ao carregar
+  initializeMap();
+});
+
+
+// Destruir o mapa quando a navegação ocorrer
+document.addEventListener("turbo:before-cache", function () {
+  if (globalMap) {
+    globalMap.remove(); // Remove o mapa antes de navegar para outra página
+    globalMap = null; // Destrói a instância do mapa
+  }
+});
+</script>

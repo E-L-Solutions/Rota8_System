@@ -72,6 +72,7 @@ class PontosController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def ponto_params
-      params.require(:ponto).permit(:nome, :latitude, :longitude)
-    end
+  params.require(:ponto).permit(:nome_cliente, :cpf_cnpj, :telefone, :endereco, :quantia_esperada, :status, :notas, :latitude, :longitude)
+end
+
 end

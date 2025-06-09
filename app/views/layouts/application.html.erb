@@ -5,18 +5,22 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
-    
-    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
 
-
+    <%= stylesheet_link_tag "application", media: "all", "data-turbo-track": "reload" %>
     <script src="https://cdn.tailwindcss.com"></script>
 
-   <%= javascript_importmap_tags %>
-<%= stylesheet_link_tag "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css", crossorigin: "" %>
+    <!-- Carregar o Leaflet CSS -->
+    <%= stylesheet_link_tag "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css", crossorigin: "" %>
 
-    
-   
-  </head>
+    <!-- Carregar a tag JavaScript ImportMap -->
+    <%= javascript_importmap_tags %>
+
+    <!-- Carregar o Leaflet JavaScript -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="https://cdn.jsdelivr.net/npm/inputmask@5.0.6/dist/inputmask.min.js"></script>
+
+</head>
+
 
   <body class="bg-gray-50">
     <% if usuario_signed_in? %>
@@ -222,107 +226,42 @@
       </div>
     <% end %>
 
-    <script>
-      function openLogoutModal() {
-        const modal = document.getElementById('logoutModal');
-        modal.classList.remove('hidden');
-        document.body.classList.add('overflow-hidden');
-        
-        
-        setTimeout(() => {
-          modal.querySelector('.bg-black').classList.add('opacity-50');
-          modal.querySelector('.bg-white').classList.add('scale-100');
-        }, 10);
+
+
+ <%# <script>
+      // Variável global para armazenar o mapa
+      let globalMap;
+
+      function initializeMap() {
+        if (globalMap) return;  // Se o mapa já foi inicializado, não faça nada
+
+        const defaultLat = -14.2350;
+        const defaultLng = -51.9253;
+
+        const map = L.map("map").setView([defaultLat, defaultLng], 5);
+
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "&copy; OpenStreetMap contributors"
+        }).addTo(map);
+
+        const marker = L.marker([defaultLat, defaultLng], { draggable: true }).addTo(map);
+
+        // Ao arrastar o marcador, atualizar as coordenadas
+        marker.on("dragend", function (e) {
+          const position = marker.getLatLng();
+          console.log(`Nova posição: ${position.lat}, ${position.lng}`);
+        });
+
+        map.on("click", function (e) {
+          const { lat, lng } = e.latlng;
+          marker.setLatLng([lat, lng]);
+          console.log(`Nova posição após clique: ${lat}, ${lng}`);
+        });
+
+        globalMap = map;
       }
 
-      function closeLogoutModal() {
-        const modal = document.getElementById('logoutModal');
-        modal.classList.add('hidden');
-        document.body.classList.remove('overflow-hidden');
-      }
-
-      
-      document.addEventListener('keydown', function(event) {
-        if (event.key === 'Escape') {
-          closeLogoutModal();
-        }
+      document.addEventListener("DOMContentLoaded", function() {
+        initializeMap();
       });
-
-      
-      document.addEventListener('DOMContentLoaded', function() {
-        const modal = document.getElementById('logoutModal');
-        if (modal) {
-          modal.querySelector('.bg-white').addEventListener('click', function(e) {
-            e.stopPropagation();
-          });
-        }
-      });
-
-   
-      function updateDateTime() {
-        const now = new Date();
-        const options = { 
-          weekday: 'short', 
-          day: 'numeric',
-          month: 'short',
-          hour: '2-digit',
-          minute: '2-digit'
-        };
-        const dateTimeElement = document.getElementById('currentDateTime');
-        if (dateTimeElement) {
-          dateTimeElement.textContent = now.toLocaleDateString('pt-BR', options);
-        }
-      }
-
-    
-      updateDateTime();
-      setInterval(updateDateTime, 60000);
-    </script>
-  </body>
-</html>
-
-<!-- Primeiro carregue o Leaflet normalmente -->
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-
-<!-- Agora só depois disso inicialize o mapa -->
-<script>
-  document.addEventListener("DOMContentLoaded", function() {
-    if (typeof L === "undefined") {
-      console.error("Leaflet ainda não carregado");
-      return;
-    }
-
-    const defaultLat = -14.2350;
-    const defaultLng = -51.9253;
-    const latInput = document.getElementById("latitude-input");
-    const lngInput = document.getElementById("longitude-input");
-
-    const lat = parseFloat(latInput?.value) || defaultLat;
-    const lng = parseFloat(lngInput?.value) || defaultLng;
-    const zoom = (latInput?.value && lngInput?.value) ? 15 : 5;
-
-    const map = L.map("map").setView([lat, lng], zoom);
-
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "&copy; OpenStreetMap contributors"
-    }).addTo(map);
-
-    const marker = L.marker([lat, lng], { draggable: true }).addTo(map);
-
-    marker.on("dragend", function (e) {
-      const position = marker.getLatLng();
-      latInput.value = position.lat.toFixed(7);
-      lngInput.value = position.lng.toFixed(7);
-    });
-
-    map.on("click", function (e) {
-      const { lat, lng } = e.latlng;
-      marker.setLatLng([lat, lng]);
-      latInput.value = lat.toFixed(7);
-      lngInput.value = lng.toFixed(7);
-    });
-
-    setTimeout(() => map.invalidateSize(), 100);
-  });
-</script>
-
+    </script> %>
