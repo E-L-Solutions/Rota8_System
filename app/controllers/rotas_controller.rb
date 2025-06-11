@@ -1,5 +1,6 @@
 class RotasController < ApplicationController
   before_action :authenticate_usuario!
+  before_action :verificar_admin, except: [:show]
   before_action :set_rota, only: %i[ show edit update destroy ]
 
   def index
@@ -9,7 +10,10 @@ class RotasController < ApplicationController
   # Exemplo no controlador de Rotas (rotas_controller.rb)
 def show
   @rota = Rota.find(params[:id])
-  @pontos = @rota.pontos_rotas  # Supondo que a associação seja chamada de 'pontos_rotas'
+  @pontos = @rota.pontos_rotas
+  
+  # Log para debug
+  Rails.logger.info "Usuario #{current_usuario.email} (#{current_usuario.tipo_usuario}) acessando rota #{@rota.id}"
 end
 
 
@@ -85,5 +89,11 @@ end
  def rota_params
   params.require(:rota).permit(:nome_rota, ponto_ids: [])
 end
+
+  def verificar_admin
+    unless current_usuario.admin?
+      redirect_to funcionario_dashboard_path, alert: 'Acesso negado. Apenas administradores podem gerenciar rotas.'
+    end
+  end
 
 end

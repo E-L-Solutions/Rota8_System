@@ -6,6 +6,8 @@
   <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
     <% 
       is_admin = current_usuario&.admin?
+      is_funcionario = current_usuario&.funcionario?
+      tem_viagens = current_usuario&.tem_viagens?
       current_path = request.path
       
       if is_admin
@@ -23,16 +25,27 @@
         ]
         
         links = admin_links
-      else
+      elsif is_funcionario
         # Menu para Funcionários
         funcionario_links = [
-          { href: funcionario_dashboard_path, label: "Minha Área", icon: "home" },
-          { href: funcionario_checkin_path, label: "Check-in", icon: "check-circle" },
-          { href: funcionario_nova_ocorrencia_path, label: "Registrar Ocorrência", icon: "alert-triangle" },
-          { href: funcionario_nova_despesa_path, label: "Registrar Despesa", icon: "receipt" }
+          { href: funcionario_dashboard_path, label: "Minha Área", icon: "home" }
         ]
         
+        # Só adiciona os links se o funcionário tem viagens
+        if tem_viagens
+          funcionario_links += [
+            { href: funcionario_checkin_path, label: "Fazer Check-in", icon: "check-circle" },
+            { href: funcionario_meus_checkins_path, label: "Meus Check-ins", icon: "list" },
+            { href: funcionario_nova_ocorrencia_path, label: "Nova Ocorrência", icon: "alert-triangle" },
+            { href: funcionario_minhas_ocorrencias_path, label: "Minhas Ocorrências", icon: "file-text" },
+            { href: funcionario_nova_despesa_path, label: "Nova Despesa", icon: "receipt" },
+            { href: funcionario_minhas_despesas_path, label: "Minhas Despesas", icon: "dollar-sign" }
+          ]
+        end
+        
         links = funcionario_links
+      else
+        links = []
       end
     %>
     
@@ -58,10 +71,32 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
           <% when "map-pin" %>
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+          <% when "list" %>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
+          <% when "file-text" %>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+          <% when "dollar-sign" %>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
           <% end %>
         </svg>
         <%= link[:label] %>
       <% end %>
+    <% end %>
+    
+    <!-- Aviso se funcionário não tem viagens -->
+    <% if is_funcionario && !tem_viagens %>
+      <div class="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-md">
+        <div class="flex">
+          <svg class="h-5 w-5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+          </svg>
+          <div class="ml-3">
+            <p class="text-sm text-yellow-800">
+              Você não possui viagens associadas. Entre em contato com o administrador.
+            </p>
+          </div>
+        </div>
+      </div>
     <% end %>
   </nav>
   
@@ -79,6 +114,11 @@
         <p class="text-sm font-medium text-gray-900"><%= current_usuario&.nome %></p>
         <p class="text-xs text-gray-500">
           <%= current_usuario&.admin? ? "Administrador" : "Funcionário" %>
+          <% if is_funcionario && tem_viagens %>
+            <span class="text-green-600">• Com viagens</span>
+          <% elsif is_funcionario %>
+            <span class="text-yellow-600">• Sem viagens</span>
+          <% end %>
         </p>
       </div>
     </div>

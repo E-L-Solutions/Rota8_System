@@ -1,22 +1,60 @@
 class Viagem < ApplicationRecord
   self.table_name = "viagens"
-
-  belongs_to :rota
-  has_many :usuarios_viagens, class_name: 'UsuarioViagem', dependent: :destroy
-  has_many :usuarios, through: :usuarios_viagens
-  has_many :checkins
-  has_many :ocorrencias
-  has_many :despesas
-
-  validates :status, inclusion: { in: %w[planejada em_andamento concluida cancelada], 
-                                 message: "deve ser planejada, em_andamento, concluida ou cancelada" }
-
-  # Scopes para status (usando strings)
-  scope :planejadas, -> { where(status: 'planejada') }
-  scope :em_andamento, -> { where(status: 'em_andamento') }
-  scope :concluidas, -> { where(status: 'concluida') }
-  scope :canceladas, -> { where(status: 'cancelada') }
   
+  belongs_to :rota
+  has_many :checkins, dependent: :destroy
+  has_many :ocorrencias, dependent: :destroy
+  has_many :despesas, dependent: :destroy
+  
+  validates :rota_id, presence: true
+  validates :data_inicio, presence: true
+  validates :status, presence: true
+  
+  # Métodos para obter usuários associados
+  def usuarios
+    Usuario.joins("INNER JOIN usuarios_viagens ON usuarios.id = usuarios_viagens.usuario_id")
+          .where("usuarios_viagens.viagem_id = ?", id)
+  end
+  
+  def usuarios_ativos
+    Usuario.joins("INNER JOIN usuarios_viagens ON usuarios.id = usuarios_viagens.usuario_id")
+          .where("usuarios_viagens.viagem_id = ? AND usuarios_viagens.data_saida IS NULL", id)
+  end
+  
+  def motoristas
+    Usuario.joins("INNER JOIN usuarios_viagens ON usuarios.id = usuarios_viagens.usuario_id")
+          .where("usuarios_viagens.viagem_id = ? AND usuarios_viagens.papel = 'motorista'", id)
+  end
+  
+  def cobradores
+    Usuario.joins("INNER JOIN usuarios_viagens ON usuarios.id = usuarios_viagens.usuario_id")
+          .where("usuarios_viagens.viagem_id = ? AND usuarios_viagens.papel = 'cobrador'", id)
+  end
+  
+  def supervisores
+    Usuario.joins("INNER JOIN usuarios_viagens ON usuarios.id = usuarios_viagens.usuario_id")
+          .where("usuarios_viagens.viagem_id = ? AND usuarios_viagens.papel = 'supervisor'", id)
+  end
+  
+  # Método para verificar se um usuário pertence à viagem
+  def usuario_pertence?(usuario_id)
+    ActiveRecord::Base.connection.select_value(
+      "SELECT EXISTS(SELECT 1 FROM usuarios_viagens WHERE usuario_id = #{usuario_id} AND viagem_id = #{id})"
+    ) == 1
+  end
+  
+  # Método para obter o nome da viagem (usando a rota)
+  def nome
+    rota ? rota.nome_rota : "Viagem ##{id}"
+  end
+  
+  # Método para obter a data de fim (última data de check-in ou nil)
+  def data_fim
+    ultimo_checkin = checkins.order(hora_checkin: :desc).first
+    ultimo_checkin&.hora_checkin
+  end
+  
+  # Método para obter texto amigável do status
   def status_texto
     case status
     when 'planejada'
@@ -28,22 +66,27 @@ class Viagem < ApplicationRecord
     when 'cancelada'
       'Cancelada'
     else
-      'Indefinido'
+      status.to_s.humanize
     end
   end
   
-  def status_cor
-    case status
-    when 'planejada'
-      'text-blue-600'
-    when 'em_andamento'
-      'text-green-600'
-    when 'concluida'
-      'text-gray-600'
-    when 'cancelada'
-      'text-red-600'
-    else
-      'text-gray-600'
-    end
+  # Estatísticas da viagem
+  def total_coletado
+    checkins.sum(:quantia_coletada) || 0
+  end
+  
+  def total_despesas
+    despesas.sum(:valor) || 0
+  end
+  
+  def lucro
+    total_coletado - total_despesas
+  end
+  
+  def progresso_checkins
+    total_pontos = rota ? rota.pontos.count : 0
+    checkins_concluidos = checkins.count
+    
+    total_pontos > 0 ? ((checkins_concluidos.to_f / total_pontos) * 100).round : 0
   end
 end

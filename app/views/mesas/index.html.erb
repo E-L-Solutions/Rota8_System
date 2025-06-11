@@ -258,134 +258,167 @@
 </div>
 
 <script>
-// Variável global para armazenar a URL de exclusão
-let deleteUrl = '';
-
-// Função para abrir o modal de confirmação
-function openDeleteModal(url, title = 'Confirmar Exclusão', message = 'Tem certeza que deseja excluir este item? Esta ação não pode ser desfeita.') {
-  deleteUrl = url;
-  document.getElementById('modal-title').textContent = title;
-  document.getElementById('modal-message').textContent = message;
-  document.getElementById('deleteModal').classList.remove('hidden');
-}
-
-// Função para fechar o modal
-function closeDeleteModal() {
-  document.getElementById('deleteModal').classList.add('hidden');
-  deleteUrl = '';
-}
-
-document.addEventListener('DOMContentLoaded', function() {
-  const searchInput = document.getElementById('searchInput');
-  const statusFilter = document.getElementById('statusFilter');
-  const filterStatus = document.getElementById('filterStatus');
-  const filterInfo = document.getElementById('filterInfo');
-  
-  // Event listeners para o modal
-  const modal = document.getElementById('deleteModal');
-  const confirmBtn = document.getElementById('confirmDelete');
-  const cancelBtn = document.getElementById('cancelDelete');
-
-  // Confirmar exclusão
-  confirmBtn.addEventListener('click', function() {
-    if (deleteUrl) {
-      // Criar um formulário para enviar a requisição DELETE
-      const form = document.createElement('form');
-      form.method = 'POST';
-      form.action = deleteUrl;
-      
-      // Adicionar token CSRF
-      const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-      const csrfInput = document.createElement('input');
-      csrfInput.type = 'hidden';
-      csrfInput.name = 'authenticity_token';
-      csrfInput.value = csrfToken;
-      form.appendChild(csrfInput);
-      
-      // Adicionar método DELETE
-      const methodInput = document.createElement('input');
-      methodInput.type = 'hidden';
-      methodInput.name = '_method';
-      methodInput.value = 'delete';
-      form.appendChild(methodInput);
-      
-      // Adicionar ao DOM e submeter
-      document.body.appendChild(form);
-      form.submit();
-    }
-    closeDeleteModal();
-  });
-
-  // Cancelar exclusão
-  cancelBtn.addEventListener('click', closeDeleteModal);
-
-  // Fechar modal clicando fora dele
-  modal.addEventListener('click', function(e) {
-    if (e.target === modal) {
-      closeDeleteModal();
-    }
-  });
-
-  // Fechar modal com ESC
-  document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
-      closeDeleteModal();
-    }
-  });
-  
-  function applyFilters() {
-    const searchTerm = searchInput.value.toLowerCase().trim();
-    const statusValue = statusFilter.value;
+  document.addEventListener('turbo:load', function() {
+    const searchInput = document.getElementById('searchInput');
+    const statusFilter = document.getElementById('statusFilter');
+    const filterStatus = document.getElementById('filterStatus');
+    const filterInfo = document.getElementById('filterInfo');
     
-    const rows = document.querySelectorAll('.mesa-row');
-    let visibleRows = 0;
-    
-    rows.forEach(row => {
-      const numero = row.dataset.numero.toLowerCase();
-      const situacao = row.dataset.situacao;
-      
-      const matchesSearch = !searchTerm || numero.includes(searchTerm);
-      const matchesStatus = statusValue === 'all' || situacao === statusValue;
-      
-      if (matchesSearch && matchesStatus) {
-        row.style.display = '';
-        visibleRows++;
-      } else {
-        row.style.display = 'none';
+    // Event listeners para o modal de exclusão
+    const modal = document.getElementById('deleteModal');
+    const confirmBtn = document.getElementById('confirmDelete');
+    const cancelBtn = document.getElementById('cancelDelete');
+
+    // Confirmar exclusão
+    confirmBtn.addEventListener('click', function() {
+      if (deleteUrl) {
+        // Criar um formulário para enviar a requisição DELETE
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = deleteUrl;
+        
+        // Adicionar token CSRF
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+        const csrfInput = document.createElement('input');
+        csrfInput.type = 'hidden';
+        csrfInput.name = 'authenticity_token';
+        csrfInput.value = csrfToken;
+        form.appendChild(csrfInput);
+        
+        // Adicionar método DELETE
+        const methodInput = document.createElement('input');
+        methodInput.type = 'hidden';
+        methodInput.name = '_method';
+        methodInput.value = 'delete';
+        form.appendChild(methodInput);
+        
+        // Adicionar ao DOM e submeter
+        document.body.appendChild(form);
+        form.submit();
+      }
+      closeDeleteModal();
+    });
+
+    // Cancelar exclusão
+    cancelBtn.addEventListener('click', closeDeleteModal);
+
+    // Fechar modal clicando fora dele
+    modal.addEventListener('click', function(e) {
+      if (e.target === modal) {
+        closeDeleteModal();
       }
     });
-    
-    const cards = document.querySelectorAll('.mesa-card');
-    let visibleCards = 0;
-    
-    cards.forEach(card => {
-      const numero = card.dataset.numero.toLowerCase();
-      const situacao = card.dataset.situacao;
-      
-      const matchesSearch = !searchTerm || numero.includes(searchTerm);
-      const matchesStatus = statusValue === 'all' || situacao === statusValue;
-      
-      if (matchesSearch && matchesStatus) {
-        card.style.display = '';
-        visibleCards++;
-      } else {
-        card.style.display = 'none';
+
+    // Fechar modal com ESC
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+        closeDeleteModal();
       }
     });
-    
-    if (searchTerm || statusValue !== 'all') {
-      filterStatus.style.display = 'block';
-      filterInfo.textContent = `Mostrando ${visibleRows} mesa(s) de ${rows.length} total.`;
-    } else {
-      filterStatus.style.display = 'none';
-    }
-  }
-  
-  searchInput.addEventListener('input', applyFilters);
-  statusFilter.addEventListener('change', applyFilters);
-});
 
-function switchTab(tab) {
+    // Função para aplicar os filtros
+    function applyFilters() {
+      const searchTerm = searchInput.value.toLowerCase().trim();
+      const statusValue = statusFilter.value;
+      
+      const rows = document.querySelectorAll('.mesa-row');
+      let visibleRows = 0;
+      
+      // Filtrar as linhas da tabela
+      rows.forEach(row => {
+        const numero = row.dataset.numero.toLowerCase();
+        const situacao = row.dataset.situacao;
+        
+        const matchesSearch = !searchTerm || numero.includes(searchTerm);
+        const matchesStatus = statusValue === 'all' || situacao === statusValue;
+        
+        if (matchesSearch && matchesStatus) {
+          row.style.display = '';
+          visibleRows++;
+        } else {
+          row.style.display = 'none';
+        }
+      });
+      
+      const cards = document.querySelectorAll('.mesa-card');
+      let visibleCards = 0;
+      
+      // Filtrar os cards
+      cards.forEach(card => {
+        const numero = card.dataset.numero.toLowerCase();
+        const situacao = card.dataset.situacao;
+        
+        const matchesSearch = !searchTerm || numero.includes(searchTerm);
+        const matchesStatus = statusValue === 'all' || situacao === statusValue;
+        
+        if (matchesSearch && matchesStatus) {
+          card.style.display = '';
+          visibleCards++;
+        } else {
+          card.style.display = 'none';
+        }
+      });
+      
+      // Exibir a quantidade de itens filtrados
+      const total = document.querySelectorAll('.mesa-row').length;
+      if (searchTerm || statusValue !== 'all') {
+        filterStatus.style.display = 'block';
+        filterInfo.textContent = `Mostrando ${visibleRows} mesa(s) de ${total} total.`;
+      } else {
+        filterStatus.style.display = 'none';
+      }
+    }
+
+    // Event listeners para os filtros
+    searchInput.addEventListener('input', applyFilters);
+    statusFilter.addEventListener('change', applyFilters);
+
+    // Função para abrir o modal de exclusão
+    function openDeleteModal(url, title = 'Confirmar Exclusão', message = 'Tem certeza que deseja excluir este item? Esta ação não pode ser desfeita.') {
+      deleteUrl = url;
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').textContent = message;
+      document.getElementById('deleteModal').classList.remove('hidden');
+    }
+
+    // Função para fechar o modal
+    function closeDeleteModal() {
+      document.getElementById('deleteModal').classList.add('hidden');
+      deleteUrl = '';
+    }
+
+    // Função para alternar entre as abas de Tabela e Cards
+    function switchTab(tab) {
+      const tableView = document.getElementById('tableView');
+      const cardsView = document.getElementById('cardsView');
+      const tabTable = document.getElementById('tabTable');
+      const tabCards = document.getElementById('tabCards');
+      
+      if (tab === 'table') {
+        tableView.classList.remove('hidden');
+        tableView.classList.add('block');
+        cardsView.classList.remove('block');
+        cardsView.classList.add('hidden');
+        
+        tabTable.classList.add('border-b-2', 'border-emerald-500', 'text-white','bg-emerald-600');
+        tabTable.classList.remove('text-gray-500');
+        tabCards.classList.remove('border-b-2', 'border-emerald-500', 'text-white','bg-emerald-600');
+        tabCards.classList.add('text-gray-500');
+      } else {
+        cardsView.classList.remove('hidden');
+        cardsView.classList.add('block');
+        tableView.classList.remove('block');
+        tableView.classList.add('hidden');
+        
+        tabCards.classList.add('border-b-2', 'border-emerald-500', 'text-white','bg-emerald-600');
+        tabCards.classList.remove('text-gray-500');
+        tabTable.classList.remove('border-b-2', 'border-emerald-500', 'text-white','bg-emerald-600');
+        tabTable.classList.add('text-gray-500');
+      }
+    }
+  });
+
+  function switchTab(tab) {
   const tableView = document.getElementById('tableView');
   const cardsView = document.getElementById('cardsView');
   const tabTable = document.getElementById('tabTable');
@@ -414,3 +447,4 @@ function switchTab(tab) {
   }
 }
 </script>
+

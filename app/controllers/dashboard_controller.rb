@@ -100,6 +100,52 @@ class DashboardController < ApplicationController
       Rails.logger.error("Erro ao buscar rotas com pontos: #{e.message}")
       @rotas_com_pontos = []
     end
+
+    # Viagens recentes com estatísticas detalhadas
+    @viagens_com_estatisticas = []
+
+    begin
+      viagens_recentes = if current_usuario.admin?
+        Viagem.includes(:rota).order(created_at: :desc).limit(6)
+      else
+        # Para funcionários, apenas suas viagens usando SQL direto
+        viagens_ids = ActiveRecord::Base.connection.select_values(
+          "SELECT viagem_id FROM usuarios_viagens WHERE usuario_id = #{current_usuario.id} AND data_saida IS NULL"
+        )
+        Viagem.where(id: viagens_ids).includes(:rota).order(created_at: :desc).limit(6)
+      end
+
+      viagens_recentes.each do |viagem|
+        # Estatísticas da viagem
+        total_checkins = viagem.checkins.count
+        checkins_concluidos = viagem.checkins.where(status: 'concluido').count
+        total_coletado = viagem.checkins.sum(:quantia_coletada) || 0
+        total_despesas = viagem.despesas.sum(:valor) || 0
+        total_ocorrencias = viagem.ocorrencias.count
+        
+        # Contar funcionários usando SQL direto
+        funcionarios_count = ActiveRecord::Base.connection.select_value(
+          "SELECT COUNT(*) FROM usuarios_viagens WHERE viagem_id = #{viagem.id} AND data_saida IS NULL"
+        ).to_i
+
+        @viagens_com_estatisticas << {
+          viagem: viagem,
+          estatisticas: {
+            total_checkins: total_checkins,
+            checkins_concluidos: checkins_concluidos,
+            progresso_checkins: total_checkins > 0 ? (checkins_concluidos.to_f / total_checkins * 100).round(1) : 0,
+            total_coletado: total_coletado,
+            total_despesas: total_despesas,
+            lucro: total_coletado - total_despesas,
+            total_ocorrencias: total_ocorrencias,
+            funcionarios_count: funcionarios_count
+          }
+        }
+      end
+    rescue => e
+      Rails.logger.error("Erro ao buscar viagens com estatísticas: #{e.message}")
+      @viagens_com_estatisticas = []
+    end
     
     # Tendências (comparação com mês anterior)
     begin

@@ -145,26 +145,87 @@
     const container = document.getElementById('funcionarios-container');
     const addButton = document.getElementById('add-funcionario');
     
-    addButton.addEventListener('click', function() {
-      const newItem = document.querySelector('.funcionario-item').cloneNode(true);
+    // Função para atualizar as opções disponíveis em todos os selects
+    function atualizarOpcoesDisponiveis() {
+      const todosSelects = container.querySelectorAll('select[name="usuario_ids[]"]');
+      const usuariosSelecionados = [];
       
-      newItem.querySelectorAll('select').forEach(select => {
-        select.value = '';
-      });
-      
-      newItem.querySelector('.remove-funcionario').addEventListener('click', function() {
-        if (container.children.length > 1) {
-          this.closest('.funcionario-item').remove();
+      // Coleta todos os usuários já selecionados
+      todosSelects.forEach(select => {
+        if (select.value) {
+          usuariosSelecionados.push(select.value);
         }
       });
       
-      container.appendChild(newItem);
+      // Atualiza cada select
+      todosSelects.forEach(select => {
+        const valorAtual = select.value;
+        const opcoes = select.querySelectorAll('option');
+        
+        opcoes.forEach(option => {
+          if (option.value === '') return; // Mantém a opção vazia
+          
+          // Desabilita se já foi selecionado em outro select
+          if (usuariosSelecionados.includes(option.value) && option.value !== valorAtual) {
+            option.disabled = true;
+            option.style.display = 'none';
+          } else {
+            option.disabled = false;
+            option.style.display = 'block';
+          }
+        });
+      });
+    }
+    
+    // Função para adicionar event listeners aos botões de remover
+    function adicionarEventListenerRemover(item) {
+      const botaoRemover = item.querySelector('.remove-funcionario');
+      botaoRemover.addEventListener('click', function() {
+        if (container.children.length > 1) {
+          this.closest('.funcionario-item').remove();
+          atualizarOpcoesDisponiveis();
+        } else {
+          alert('Deve haver pelo menos um funcionário na viagem.');
+        }
+      });
+    }
+    
+    // Função para adicionar event listener ao select de usuário
+    function adicionarEventListenerSelect(item) {
+      const select = item.querySelector('select[name="usuario_ids[]"]');
+      select.addEventListener('change', function() {
+        atualizarOpcoesDisponiveis();
+      });
+    }
+    
+    // Adiciona event listener ao botão de adicionar
+    addButton.addEventListener('click', function() {
+      const primeiroItem = container.querySelector('.funcionario-item');
+      const novoItem = primeiroItem.cloneNode(true);
+      
+      // Limpa os valores dos selects no novo item
+      novoItem.querySelectorAll('select').forEach(select => {
+        select.value = '';
+      });
+      
+      // Adiciona event listeners ao novo item
+      adicionarEventListenerRemover(novoItem);
+      adicionarEventListenerSelect(novoItem);
+      
+      // Adiciona o novo item ao container
+      container.appendChild(novoItem);
+      
+      // Atualiza as opções disponíveis
+      atualizarOpcoesDisponiveis();
     });
     
-    document.querySelector('.remove-funcionario').addEventListener('click', function() {
-      if (container.children.length > 1) {
-        this.closest('.funcionario-item').remove();
-      }
+    // Adiciona event listeners aos itens existentes
+    container.querySelectorAll('.funcionario-item').forEach(item => {
+      adicionarEventListenerRemover(item);
+      adicionarEventListenerSelect(item);
     });
+    
+    // Atualiza as opções na inicialização
+    atualizarOpcoesDisponiveis();
   });
 </script>

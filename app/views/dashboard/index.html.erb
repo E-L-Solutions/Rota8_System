@@ -98,55 +98,160 @@
       </div>
     </div>
 
-    <!-- Gráficos -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-      <!-- Gráfico de Status das Mesas -->
-      <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-        <div class="flex justify-between items-center mb-4">
-          <h2 class="text-lg font-bold text-gray-900">Status das Mesas</h2>
-          <span class="text-sm text-gray-500">Total: <%= @stats[:total_mesas] %></span>
-        </div>
-        <div style="height: 300px;">
-          <canvas id="mesasChart" data-stats="<%= { disponiveis: @mesas_stats[:disponiveis], alugadas: @mesas_stats[:alugadas], manutencao: @mesas_stats[:manutencao] }.to_json %>"></canvas>
-        </div>
-      </div>
+    
 
-      <!-- Gráfico Financeiro -->
-      <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-        <div class="flex justify-between items-center mb-4">
-          <h2 class="text-lg font-bold text-gray-900">Resumo Financeiro do Mês</h2>
-          <div class="flex items-center text-xs">
-            <% if @tendencias[:coletas] > 0 %>
-              <span class="text-green-600 mr-2">
-                <svg class="h-3 w-3 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
-                </svg>
-                <%= @tendencias[:coletas] %>%
-              </span>
-            <% elsif @tendencias[:coletas] < 0 %>
-              <span class="text-red-600 mr-2">
-                <svg class="h-3 w-3 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                </svg>
-                <%= @tendencias[:coletas].abs %>%
-              </span>
-            <% end %>
-          </div>
-        </div>
-        <div style="height: 300px;">
-          <canvas id="financeiroChart" data-stats="<%= { coletas: @financeiro_mes[:total_coletas], despesas: @financeiro_mes[:total_despesas], lucro: @financeiro_mes[:lucro_bruto] }.to_json %>"></canvas>
-        </div>
-      </div>
-    </div>
 
-    <!-- Mapa de Rotas -->
-    <% if @rotas_com_pontos.any? %>
+
+    <!-- Cards de Viagens -->
+    <% if @viagens_com_estatisticas.any? %>
       <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
-        <div class="flex justify-between items-center mb-4">
-          <h2 class="text-lg font-bold text-gray-900">Mapa de Rotas</h2>
-          <span class="text-sm text-gray-500"><%= @rotas_com_pontos.count %> rotas visualizadas</span>
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-lg font-bold text-gray-900">
+            <%= current_usuario.admin? ? "Viagens Recentes" : "Minhas Viagens" %>
+          </h2>
+          <span class="text-sm text-gray-500"><%= @viagens_com_estatisticas.count %> viagens</span>
         </div>
-        <div id="dashboardMap" data-rotas="<%= @rotas_com_pontos.to_json %>" style="height: 400px; border-radius: 0.5rem;"></div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <% @viagens_com_estatisticas.each do |item| %>
+            <% viagem = item[:viagem] %>
+            <% stats = item[:estatisticas] %>
+            
+            <div class="bg-gray-50 rounded-lg border border-gray-200 p-4 hover:shadow-md transition-shadow">
+              <!-- Header da Viagem -->
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center space-x-2">
+                  <div class="w-3 h-3 rounded-full <%= 
+                    case viagem.status
+                    when 'em_andamento' then 'bg-green-500'
+                    when 'planejada' then 'bg-blue-500'
+                    when 'concluida' then 'bg-gray-500'
+                    when 'cancelada' then 'bg-red-500'
+                    else 'bg-gray-400'
+                    end
+                  %>"></div>
+                  <span class="text-xs font-medium text-gray-600 uppercase tracking-wide">
+                    <%= viagem.status_texto %>
+                  </span>
+                </div>
+                <span class="text-xs text-gray-500">
+                  <%= viagem.created_at.strftime("%d/%m") %>
+                </span>
+              </div>
+
+              <!-- Nome da Rota -->
+              <h3 class="font-semibold text-gray-900 mb-2 truncate">
+                <%= viagem.rota&.nome_rota || "Sem rota definida" %>
+              </h3>
+
+              <!-- Data da Viagem -->
+              <p class="text-sm text-gray-600 mb-3">
+                <svg class="inline w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+                <%= viagem.data_inicio&.strftime("%d/%m/%Y %H:%M") || "Data não definida" %>
+              </p>
+
+              <!-- Estatísticas Principais -->
+              <div class="space-y-2 mb-4">
+                <!-- Progresso de Check-ins -->
+                <div class="flex items-center justify-between text-sm">
+                  <span class="text-gray-600">Check-ins</span>
+                  <span class="font-medium text-gray-900">
+                    <%= stats[:checkins_concluidos] %>/<%= stats[:total_checkins] %>
+                    <span class="text-xs text-gray-500">(<%= stats[:progresso_checkins] %>%)</span>
+                  </span>
+                </div>
+                
+                <!-- Barra de Progresso -->
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                  <div class="bg-emerald-500 h-2 rounded-full transition-all" 
+                       style="width: <%= stats[:progresso_checkins] %>%"></div>
+                </div>
+
+                <!-- Financeiro -->
+                <div class="flex items-center justify-between text-sm">
+                  <span class="text-gray-600">Coletado</span>
+                  <span class="font-medium text-green-600">
+                    R$ <%= number_with_precision(stats[:total_coletado], precision: 2, delimiter: '.', separator: ',') %>
+                  </span>
+                </div>
+
+                <div class="flex items-center justify-between text-sm">
+                  <span class="text-gray-600">Despesas</span>
+                  <span class="font-medium text-red-600">
+                    R$ <%= number_with_precision(stats[:total_despesas], precision: 2, delimiter: '.', separator: ',') %>
+                  </span>
+                </div>
+
+                <div class="flex items-center justify-between text-sm border-t pt-2">
+                  <span class="text-gray-600 font-medium">Lucro</span>
+                  <span class="font-bold <%= stats[:lucro] >= 0 ? 'text-green-600' : 'text-red-600' %>">
+                    R$ <%= number_with_precision(stats[:lucro], precision: 2, delimiter: '.', separator: ',') %>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Informações Adicionais -->
+              <div class="flex items-center justify-between text-xs text-gray-500 mb-4">
+                <div class="flex items-center space-x-3">
+                  <span title="Funcionários">
+                    <svg class="inline w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+                    </svg>
+                    <%= stats[:funcionarios_count] %>
+                  </span>
+                  
+                  <% if stats[:total_ocorrencias] > 0 %>
+                    <span title="Ocorrências" class="text-yellow-600">
+                      <svg class="inline w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                      </svg>
+                      <%= stats[:total_ocorrencias] %>
+                    </span>
+                  <% end %>
+                </div>
+              </div>
+
+              <!-- Botões de Ação -->
+              <div class="flex space-x-2">
+                <%= link_to "/viagens/#{viagem.id}", 
+                    class: "flex-1 inline-flex items-center justify-center px-3 py-2 border border-gray-300 shadow-sm text-xs font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500" do %>
+                  <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                  </svg>
+                  Ver
+                <% end %>
+
+                <% if viagem.rota %>
+                  <%= link_to "/rotas/#{viagem.rota.id}", 
+                      class: "flex-1 inline-flex items-center justify-center px-3 py-2 border border-transparent shadow-sm text-xs font-medium rounded-md text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500" do %>
+                    <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path>
+                    </svg>
+                    Rota
+                  <% end %>
+                <% else %>
+                  <div class="flex-1 inline-flex items-center justify-center px-3 py-2 text-xs text-gray-400 bg-gray-100 rounded-md">
+                    Sem rota
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+
+        <!-- Link para ver todas -->
+        <div class="mt-6 text-center">
+          <%= link_to "/viagens", 
+              class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-emerald-700 bg-emerald-100 hover:bg-emerald-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500" do %>
+            Ver todas as viagens
+            <svg class="ml-2 -mr-1 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+            </svg>
+          <% end %>
+        </div>
       </div>
     <% end %>
 
@@ -249,85 +354,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initDashboardMap();
 });
 
-function initCharts() {
-  // Gráfico de status das mesas
-  if (document.getElementById("mesasChart")) {
-    const ctx = document.getElementById("mesasChart").getContext("2d");
-    const data = JSON.parse(document.getElementById("mesasChart").dataset.stats);
 
-    new Chart(ctx, {
-      type: "doughnut",
-      data: {
-        labels: ["Disponíveis", "Alugadas", "Em Manutenção"],
-        datasets: [
-          {
-            data: [data.disponiveis, data.alugadas, data.manutencao],
-            backgroundColor: ["#10b981", "#3b82f6", "#f59e0b"],
-            borderWidth: 0,
-          },
-        ],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: {
-            position: "bottom",
-            labels: {
-              usePointStyle: true,
-              padding: 20,
-            },
-          },
-        },
-        cutout: "70%",
-      },
-    });
-  }
-
-  // Gráfico financeiro
-  if (document.getElementById("financeiroChart")) {
-    const ctx = document.getElementById("financeiroChart").getContext("2d");
-    const data = JSON.parse(document.getElementById("financeiroChart").dataset.stats);
-
-    new Chart(ctx, {
-      type: "bar",
-      data: {
-        labels: ["Coletas", "Despesas", "Lucro"],
-        datasets: [
-          {
-            data: [data.coletas, data.despesas, data.lucro],
-            backgroundColor: ["#10b981", "#ef4444", data.lucro >= 0 ? "#10b981" : "#ef4444"],
-            borderWidth: 0,
-            borderRadius: 4,
-          },
-        ],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: {
-            display: false,
-          },
-        },
-        scales: {
-          y: {
-            beginAtZero: true,
-            grid: {
-              display: true,
-              color: "rgba(0, 0, 0, 0.05)",
-            },
-          },
-          x: {
-            grid: {
-              display: false,
-            },
-          },
-        },
-      },
-    });
-  }
-}
 
 function initDashboardMap() {
   const mapElement = document.getElementById("dashboardMap");

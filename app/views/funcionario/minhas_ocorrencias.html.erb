@@ -1,0 +1,135 @@
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Minhas Ocorrências</h1>
+      <p class="text-gray-600 mt-1">Histórico das suas ocorrências registradas</p>
+    </div>
+    <div class="flex space-x-3">
+      <%= link_to funcionario_nova_ocorrencia_path, 
+          class: "inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-amber-600 hover:bg-amber-700" do %>
+        <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+        </svg>
+        Nova Ocorrência
+      <% end %>
+      <%= link_to funcionario_dashboard_path, 
+          class: "inline-flex items-center px-3 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50" do %>
+        <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+        </svg>
+        Voltar
+      <% end %>
+    </div>
+  </div>
+
+  
+
+  <!-- Lista de Ocorrências -->
+  <div class="bg-white rounded-lg border shadow-sm">
+    <div class="px-6 py-4 border-b border-gray-200">
+      <h3 class="text-lg font-medium text-gray-900">Ocorrências Registradas</h3>
+    </div>
+    
+    <div class="overflow-x-auto">
+      <% if @ocorrencias.any? %>
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Data/Hora</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tipo</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Descrição</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Viagem</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Anexo</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+            <% @ocorrencias.each do |ocorrencia| %>
+              <tr class="hover:bg-gray-50">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  <div class="flex flex-col">
+                    <span class="font-medium">
+                      <%= ocorrencia.hora_ocorrencia&.strftime("%d/%m/%Y") %>
+                    </span>
+                    <span class="text-xs text-gray-500">
+                      <%= ocorrencia.hora_ocorrencia&.strftime("%H:%M") %>
+                    </span>
+                  </div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm">
+                  <span class="px-2.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded-full <%= ocorrencia.tipo_cor %>">
+                    <%= ocorrencia.tipo_texto %>
+                  </span>
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-900 max-w-xs">
+                  <div class="truncate" title="<%= ocorrencia.descricao %>">
+                    <%= truncate(ocorrencia.descricao, length: 100) %>
+                  </div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  <div class="flex flex-col">
+                    <span class="font-medium">
+                      <%= ocorrencia.viagem&.nome || "Viagem ##{ocorrencia.viagem_id}" %>
+                    </span>
+                    <span class="text-xs text-gray-500">
+                      <%= ocorrencia.viagem&.status&.humanize %>
+                    </span>
+                  </div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  <% if ocorrencia.caminho_anexo.present? %>
+                    <div class="flex items-center">
+                      <svg class="mr-1 h-4 w-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path>
+                      </svg>
+                      <%= link_to "Ver Anexo", ocorrencia.caminho_anexo, 
+                          target: "_blank", 
+                          class: "text-amber-600 hover:text-amber-800 hover:underline" %>
+                    </div>
+                  <% else %>
+                    <span class="text-gray-400">Sem anexo</span>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+
+        <!-- Resumo por Tipo -->
+        <div class="px-6 py-4 bg-gray-50 border-t border-gray-200">
+          <h4 class="text-sm font-medium text-gray-900 mb-3">Resumo por Tipo</h4>
+          <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <% tipos_contagem = @ocorrencias.group(:tipo).count %>
+            <% tipos_contagem.each do |tipo, contagem| %>
+              <% ocorrencia_exemplo = @ocorrencias.find_by(tipo: tipo) %>
+              <div class="flex items-center">
+                <span class="w-3 h-3 rounded-full mr-2 <%= ocorrencia_exemplo.tipo_cor.split(' ').first %>"></span>
+                <div>
+                  <span class="text-sm font-medium text-gray-900"><%= ocorrencia_exemplo.tipo_texto %></span>
+                  <span class="text-xs text-gray-500 ml-1">(<%= contagem %>)</span>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% else %>
+        <div class="p-6 text-center">
+          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+          </svg>
+          <h3 class="mt-2 text-sm font-medium text-gray-900">Nenhuma ocorrência encontrada</h3>
+          <p class="mt-1 text-sm text-gray-500">Você ainda não registrou nenhuma ocorrência.</p>
+          <div class="mt-6">
+            <%= link_to funcionario_nova_ocorrencia_path, 
+                class: "inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-amber-600 hover:bg-amber-700" do %>
+              <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+              </svg>
+              Registrar Primeira Ocorrência
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

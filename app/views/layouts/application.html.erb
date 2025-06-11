@@ -21,7 +21,6 @@
 
 </head>
 
-
   <body class="bg-gray-50">
     <% if usuario_signed_in? %>
       <div class="flex h-screen">
@@ -49,222 +48,254 @@
               <span class="text-sm ml-1">8</span>
             </div>
           </div>
-</div>
+        </div>
 
-
-
-          <!-- Navigation -->
-          <nav class="flex-1 px-4 py-6 space-y-2">
-            <% if current_usuario.admin? %>
-              <%= link_to "/dashboard", class: "flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors #{'bg-emerald-50 text-emerald-700' if request.path == '/dashboard'} #{'text-gray-600 hover:bg-gray-50 hover:text-gray-900' unless request.path == '/dashboard'}" do %>
-                <svg class="mr-3 h-5 w-5 #{'text-emerald-500' if request.path == '/dashboard'} #{'text-gray-400' unless request.path == '/dashboard'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"></path>
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5a2 2 0 012-2h4a2 2 0 012 2v6H8V5z"></path>
-                </svg>
-                Dashboard
-              <% end %>
-
-              <%= link_to "/pontos", class: "flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors #{'bg-emerald-50 text-emerald-700' if request.path == '/pontos'} #{'text-gray-600 hover:bg-gray-50 hover:text-gray-900' unless request.path == '/pontos'}" do %>
-                <svg class="mr-3 h-5 w-5 #{'text-emerald-500' if request.path == '/pontos'} #{'text-gray-400' unless request.path == '/pontos'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                </svg>
-                Pontos
-              <% end %>
-
-              <%= link_to "/rotas", class: "flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors #{'bg-emerald-50 text-emerald-700' if request.path == '/rotas'} #{'text-gray-600 hover:bg-gray-50 hover:text-gray-900' unless request.path == '/rotas'}" do %>
-                <svg class="mr-3 h-5 w-5 #{'text-emerald-500' if request.path == '/rotas'} #{'text-gray-400' unless request.path == '/rotas'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path>
-                </svg>
-                Rotas
-              <% end %>
-
-              <%= link_to "/viagens", class: "flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors #{'bg-emerald-50 text-emerald-700' if request.path == '/viagens'} #{'text-gray-600 hover:bg-gray-50 hover:text-gray-900' unless request.path == '/viagens'}" do %>
-                <svg class="mr-3 h-5 w-5 #{'text-emerald-500' if request.path == '/viagens'} #{'text-gray-400' unless request.path == '/viagens'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2"></path>
-                </svg>
-                Viagens
-              <% end %>
-
-              <%= link_to "/mesas", class: "flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors #{'bg-emerald-50 text-emerald-700' if request.path == '/mesas'} #{'text-gray-600 hover:bg-gray-50 hover:text-gray-900' unless request.path == '/mesas'}" do %>
-                <svg class="mr-3 h-5 w-5 #{'text-emerald-500' if request.path == '/mesas'} #{'text-gray-400' unless request.path == '/mesas'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
-                </svg>
-                Mesas
-              <% end %>
-
-              <%= link_to "/usuarios", class: "flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors #{'bg-emerald-50 text-emerald-700' if request.path == '/usuarios'} #{'text-gray-600 hover:bg-gray-50 hover:text-gray-900' unless request.path == '/usuarios'}" do %>
-                <svg class="mr-3 h-5 w-5 #{'text-emerald-500' if request.path == '/usuarios'} #{'text-gray-400' unless request.path == '/usuarios'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
-                </svg>
-                Usuários
-              <% end %>
-            <% else %>
-              <%= link_to "/funcionario", class: "flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors #{'bg-emerald-50 text-emerald-700' if request.path == '/funcionario'} #{'text-gray-600 hover:bg-gray-50 hover:text-gray-900' unless request.path == '/funcionario'}" do %>
-                <svg class="mr-3 h-5 w-5 #{'text-emerald-500' if request.path == '/funcionario'} #{'text-gray-400' unless request.path == '/funcionario'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
-                </svg>
-                Minha Área
-              <% end %>
-
-              <%= link_to "/funcionario/checkin", class: "flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors #{'bg-emerald-50 text-emerald-700' if request.path == '/funcionario/checkin'} #{'text-gray-600 hover:bg-gray-50 hover:text-gray-900' unless request.path == '/funcionario/checkin'}" do %>
-                <svg class="mr-3 h-5 w-5 #{'text-emerald-500' if request.path == '/funcionario/checkin'} #{'text-gray-400' unless request.path == '/funcionario/checkin'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                </svg>
-                Check-in
-              <% end %>
-
-              <%= link_to "/funcionario/nova_ocorrencia", class: "flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors #{'bg-emerald-50 text-emerald-700' if request.path == '/funcionario/nova_ocorrencia'} #{'text-gray-600 hover:bg-gray-50 hover:text-gray-900' unless request.path == '/funcionario/nova_ocorrencia'}" do %>
-                <svg class="mr-3 h-5 w-5 #{'text-emerald-500' if request.path == '/funcionario/nova_ocorrencia'} #{'text-gray-400' unless request.path == '/funcionario/nova_ocorrencia'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
-                </svg>
-                Registrar Ocorrência
-              <% end %>
-
-              <%= link_to "/funcionario/nova_despesa", class: "flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors #{'bg-emerald-50 text-emerald-700' if request.path == '/funcionario/nova_despesa'} #{'text-gray-600 hover:bg-gray-50 hover:text-gray-900' unless request.path == '/funcionario/nova_despesa'}" do %>
-                <svg class="mr-3 h-5 w-5 #{'text-emerald-500' if request.path == '/funcionario/nova_despesa'} #{'text-gray-400' unless request.path == '/funcionario/nova_despesa'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
-                </svg>
-                Registrar Despesa
-              <% end %>
-            <% end %>
-          </nav>
-
-          <!-- User Info -->
-          <div class="p-4 border-t border-gray-200">
-            <button onclick="openLogoutModal()" class="w-full flex items-center justify-center px-3 py-2 text-sm font-medium text-red-600 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition-colors cursor-pointer">
-              <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+        <!-- Navigation -->
+        <nav class="flex-1 px-4 py-6 space-y-2">
+          <% if current_usuario.admin? %>
+            <%= link_to "/dashboard", class: "flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors #{'bg-emerald-50 text-emerald-700' if request.path == '/dashboard'} #{'text-gray-600 hover:bg-gray-50 hover:text-gray-900' unless request.path == '/dashboard'}" do %>
+              <svg class="mr-3 h-5 w-5 #{'text-emerald-500' if request.path == '/dashboard'} #{'text-gray-400' unless request.path == '/dashboard'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5a2 2 0 012-2h4a2 2 0 012 2v6H8V5z"></path>
               </svg>
-              Sair
-            </button>
-          </div>
-        </div>
-        
-        <!-- Main content -->
-        <div class="content-wrapper flex-1 flex flex-col overflow-hidden">
-         
-          <header class="bg-white shadow-sm border-b border-gray-200">
-            <div class="px-6 py-4">
-              <div class="flex items-center justify-between">
-                <div>
-                  <h1 class="text-2xl font-bold text-gray-900">Bem-vindo ao Rota8</h1>
-                  <p class="text-sm text-gray-600">Sistema de Gestão de Rotas e Viagens</p>
-                </div>
-                <div class="flex items-center space-x-4">
-                  <div class="flex items-center bg-emerald-50 rounded-lg px-3 py-2">
-                    <div class="w-8 h-8 bg-emerald-600 rounded-full flex items-center justify-center mr-3">
-                      <span class="text-white font-semibold text-xs"><%= current_usuario.nome.first.upcase %></span>
-                    </div>
-                    <div>
-                      <p class="text-sm font-medium text-emerald-900"><%= current_usuario.nome %></p>
-                      <p class="text-xs text-emerald-600 capitalize"><%= current_usuario.tipo_usuario %></p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </header>
-          
-          <!-- Page content -->
-          <main class="flex-1 overflow-y-auto bg-gray-50 p-6">
-            <%= yield %>
-          </main>
-        </div>
-      </div>
+              Dashboard
+            <% end %>
 
-      
-      <div id="logoutModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
-    
-        <div class="fixed inset-0 bg-black bg-opacity-50 transition-opacity" onclick="closeLogoutModal()"></div>
-        
-        
-        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-      
-          <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-          
-          
-          <div class="relative inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
-            <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-              <div class="sm:flex sm:items-start">
-                <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
-                  <svg class="h-6 w-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <%= link_to "/pontos", class: "flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors #{'bg-emerald-50 text-emerald-700' if request.path == '/pontos'} #{'text-gray-600 hover:bg-gray-50 hover:text-gray-900' unless request.path == '/pontos'}" do %>
+              <svg class="mr-3 h-5 w-5 #{'text-emerald-500' if request.path == '/pontos'} #{'text-gray-400' unless request.path == '/pontos'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+              </svg>
+              Pontos
+            <% end %>
+
+            <%= link_to "/rotas", class: "flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors #{'bg-emerald-50 text-emerald-700' if request.path == '/rotas'} #{'text-gray-600 hover:bg-gray-50 hover:text-gray-900' unless request.path == '/rotas'}" do %>
+              <svg class="mr-3 h-5 w-5 #{'text-emerald-500' if request.path == '/rotas'} #{'text-gray-400' unless request.path == '/rotas'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path>
+              </svg>
+              Rotas
+            <% end %>
+
+            <%= link_to "/viagens", class: "flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors #{'bg-emerald-50 text-emerald-700' if request.path == '/viagens'} #{'text-gray-600 hover:bg-gray-50 hover:text-gray-900' unless request.path == '/viagens'}" do %>
+              <svg class="mr-3 h-5 w-5 #{'text-emerald-500' if request.path == '/viagens'} #{'text-gray-400' unless request.path == '/viagens'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2"></path>
+              </svg>
+              Viagens
+            <% end %>
+
+            <%= link_to "/mesas", class: "flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors #{'bg-emerald-50 text-emerald-700' if request.path == '/mesas'} #{'text-gray-600 hover:bg-gray-50 hover:text-gray-900' unless request.path == '/mesas'}" do %>
+              <svg class="mr-3 h-5 w-5 #{'text-emerald-500' if request.path == '/mesas'} #{'text-gray-400' unless request.path == '/mesas'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+              </svg>
+              Mesas
+            <% end %>
+
+            <%= link_to "/usuarios", class: "flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors #{'bg-emerald-50 text-emerald-700' if request.path == '/usuarios'} #{'text-gray-600 hover:bg-gray-50 hover:text-gray-900' unless request.path == '/usuarios'}" do %>
+              <svg class="mr-3 h-5 w-5 #{'text-emerald-500' if request.path == '/usuarios'} #{'text-gray-400' unless request.path == '/usuarios'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+              </svg>
+              Usuários
+            <% end %>
+          <% else %>
+            <!-- Menu do Funcionário -->
+            <% 
+              tem_viagens = current_usuario.tem_viagens?
+              tem_viagens_ativas = current_usuario.tem_viagens_ativas?
+            %>
+            
+            <%= link_to "/funcionario", class: "flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors #{'bg-emerald-50 text-emerald-700' if request.path == '/funcionario'} #{'text-gray-600 hover:bg-gray-50 hover:text-gray-900' unless request.path == '/funcionario'}" do %>
+              <svg class="mr-3 h-5 w-5 #{'text-emerald-500' if request.path == '/funcionario'} #{'text-gray-400' unless request.path == '/funcionario'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+              </svg>
+              Minha Área
+            <% end %>
+
+            <% if tem_viagens_ativas %>
+              <!-- Seção de Check-ins -->
+              <div class="pt-2">
+
+                
+                <%= link_to "/funcionario/meus_checkins", class: "flex items-center px-4 py-2 text-sm font-medium rounded-lg transition-colors #{'bg-emerald-50 text-emerald-700' if request.path.include?('/funcionario/meus_checkins')} #{'text-gray-600 hover:bg-gray-50 hover:text-gray-900' unless request.path.include?('/funcionario/meus_checkins')}" do %>
+                  <svg class="mr-3 h-4 w-4 #{'text-emerald-500' if request.path.include?('/funcionario/meus_checkins')} #{'text-gray-400' unless request.path.include?('/funcionario/meus_checkins')}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                  </svg>
+                  Meus Check-ins
+                <% end %>
+
+              </div>
+
+              <!-- Seção de Ocorrências -->
+              <div class="pt-2">
+               
+                
+                <%= link_to "/funcionario/minhas_ocorrencias", class: "flex items-center px-4 py-2 text-sm font-medium rounded-lg transition-colors #{'bg-emerald-50 text-emerald-700' if request.path.include?('/funcionario/minhas_ocorrencias')} #{'text-gray-600 hover:bg-gray-50 hover:text-gray-900' unless request.path.include?('/funcionario/minhas_ocorrencias')}" do %>
+                  <svg class="mr-3 h-4 w-4 #{'text-emerald-500' if request.path.include?('/funcionario/minhas_ocorrencias')} #{'text-gray-400' unless request.path.include?('/funcionario/minhas_ocorrencias')}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
                   </svg>
-                </div>
-                <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
-                  <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title">
-                    Confirmar Logout
-                  </h3>
-                  <div class="mt-2">
-                    <p class="text-sm text-gray-500">
-                      Olá <strong><%= current_usuario.nome %></strong>, tem certeza que deseja sair do sistema?
+                  Minhas Ocorrências
+                <% end %>
+
+      
+              </div>
+
+              <!-- Seção de Despesas -->
+              <div class="pt-2">
+             
+                
+                <%= link_to "/funcionario/minhas_despesas", class: "flex items-center px-4 py-2 text-sm font-medium rounded-lg transition-colors #{'bg-emerald-50 text-emerald-700' if request.path.include?('/funcionario/minhas_despesas')} #{'text-gray-600 hover:bg-gray-50 hover:text-gray-900' unless request.path.include?('/funcionario/minhas_despesas')}" do %>
+                  <svg class="mr-3 h-4 w-4 #{'text-emerald-500' if request.path.include?('/funcionario/minhas_despesas')} #{'text-gray-400' unless request.path.include?('/funcionario/minhas_despesas')}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                  </svg>
+                  Minhas Despesas
+                <% end %>
+
+              
+              </div>
+            <% end %>
+
+            <!-- Aviso se funcionário não tem viagens -->
+            <% unless tem_viagens %>
+              <div class="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-md">
+                <div class="flex">
+                  <svg class="h-5 w-5 text-yellow-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                  </svg>
+                  <div class="ml-3">
+                    <p class="text-sm text-yellow-800">
+                      Você não possui viagens associadas. Entre em contato com o administrador.
                     </p>
                   </div>
                 </div>
               </div>
-            </div>
-            
-            
-            <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-              <%= form_with url: destroy_usuario_session_path, method: :delete, data: { turbo: false },local: true, class: "inline w-full sm:w-auto" do |form| %>
-                <%= form.submit "Sim, sair", class: "mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 btn-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm transition-colors duration-200 cursor-pointer" %>
+            <% end %>
+
+            <!-- Aviso se funcionário tem viagens mas nenhuma ativa -->
+            <% if tem_viagens && !tem_viagens_ativas %>
+              <div class="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-md">
+                <div class="flex">
+                  <svg class="h-5 w-5 text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  </svg>
+                  <div class="ml-3">
+                    <p class="text-sm text-blue-800">
+                      Você não possui viagens ativas no momento. Check-ins e registros ficam disponíveis quando há viagens ativas.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          <% end %>
+        </nav>
+
+        <!-- User Info -->
+        <div class="p-4 border-t border-gray-200">
+          <% unless current_usuario.admin? %>
+            <!-- Status do funcionário -->
+            <div class="mb-3 text-xs text-gray-500">
+              Status: 
+              <% if current_usuario.tem_viagens_ativas? %>
+                <span class="text-green-600 font-medium">Com viagens ativas</span>
+              <% elsif current_usuario.tem_viagens? %>
+                <span class="text-blue-600 font-medium">Com viagens (inativas)</span>
+              <% else %>
+                <span class="text-yellow-600 font-medium">Sem viagens</span>
               <% end %>
-              
-              <button onclick="closeLogoutModal()" type="button" class="mt-3 w-full inline-flex justify-center btn-secondary rounded-md border border-gray-300 shadow-sm px-4 py-2 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm transition-colors duration-200 cursor-pointer">
-                Cancelar
-              </button>
             </div>
+          <% end %>
+          
+          <button onclick="openLogoutModal()" class="w-full flex items-center justify-center px-3 py-2 text-sm font-medium text-red-600 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition-colors cursor-pointer">
+            <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+            </svg>
+            Sair
+          </button>
+        </div>
+      </div>
+      
+      <!-- Main content -->
+      <div class="content-wrapper flex-1 flex flex-col overflow-hidden">
+       
+        <header class="bg-white shadow-sm border-b border-gray-200">
+          <div class="px-6 py-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h1 class="text-2xl font-bold text-gray-900">Bem-vindo ao Rota8</h1>
+                <p class="text-sm text-gray-600">Sistema de Gestão de Rotas e Viagens</p>
+              </div>
+              <div class="flex items-center space-x-4">
+                <div class="flex items-center bg-emerald-50 rounded-lg px-3 py-2">
+                  <div class="w-8 h-8 bg-emerald-600 rounded-full flex items-center justify-center mr-3">
+                    <span class="text-white font-semibold text-xs"><%= current_usuario.nome.first.upcase %></span>
+                  </div>
+                  <div>
+                    <p class="text-sm font-medium text-emerald-900"><%= current_usuario.nome %></p>
+                    <p class="text-xs text-emerald-600 capitalize"><%= current_usuario.tipo_usuario %></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+        
+        <!-- Page content -->
+        <main class="flex-1 overflow-y-auto bg-gray-50 p-6">
+          <%= yield %>
+        </main>
+      </div>
+    </div>
+
+    
+    <div id="logoutModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+  
+      <div class="fixed inset-0 bg-black bg-opacity-50 transition-opacity" onclick="closeLogoutModal()"></div>
+      
+      
+      <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+    
+        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+        
+        
+        <div class="relative inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+          <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+            <div class="sm:flex sm:items-start">
+              <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
+                <svg class="h-6 w-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                </svg>
+              </div>
+              <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
+                <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title">
+                  Confirmar Logout
+                </h3>
+                <div class="mt-2">
+                  <p class="text-sm text-gray-500">
+                    Olá <strong><%= current_usuario.nome %></strong>, tem certeza que deseja sair do sistema?
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          
+          <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+            <%= form_with url: destroy_usuario_session_path, method: :delete, data: { turbo: false },local: true, class: "inline w-full sm:w-auto" do |form| %>
+              <%= form.submit "Sim, sair", class: "mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 btn-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm transition-colors duration-200 cursor-pointer" %>
+            <% end %>
+            
+            <button onclick="closeLogoutModal()" type="button" class="mt-3 w-full inline-flex justify-center btn-secondary rounded-md border border-gray-300 shadow-sm px-4 py-2 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm transition-colors duration-200 cursor-pointer">
+              Cancelar
+            </button>
           </div>
         </div>
       </div>
+    </div>
 
-    <% else %>
+  <% else %>
 
-      <div class="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-        <%= yield %>
-      </div>
-    <% end %>
-
-
-
- <%# <script>
-      // Variável global para armazenar o mapa
-      let globalMap;
-
-      function initializeMap() {
-        if (globalMap) return;  // Se o mapa já foi inicializado, não faça nada
-
-        const defaultLat = -14.2350;
-        const defaultLng = -51.9253;
-
-        const map = L.map("map").setView([defaultLat, defaultLng], 5);
-
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          attribution: "&copy; OpenStreetMap contributors"
-        }).addTo(map);
-
-        const marker = L.marker([defaultLat, defaultLng], { draggable: true }).addTo(map);
-
-        // Ao arrastar o marcador, atualizar as coordenadas
-        marker.on("dragend", function (e) {
-          const position = marker.getLatLng();
-          console.log(`Nova posição: ${position.lat}, ${position.lng}`);
-        });
-
-        map.on("click", function (e) {
-          const { lat, lng } = e.latlng;
-          marker.setLatLng([lat, lng]);
-          console.log(`Nova posição após clique: ${lat}, ${lng}`);
-        });
-
-        globalMap = map;
-      }
-
-      document.addEventListener("DOMContentLoaded", function() {
-        initializeMap();
-      });
-    </script> %>
+    <div class="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+      <%= yield %>
+    </div>
+  <% end %>
 
 <script>
 // Sistema global de controle de mapas

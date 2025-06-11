@@ -6,7 +6,7 @@ class Rota < ApplicationRecord
 has_many :viagens, class_name: 'Viagem', dependent: :destroy
 
   
-  validates :nome_rota, presence: true, length: { minimum: 2, maximum: 100 }
+  validates :nome_rota, presence: true
   
   scope :ativas, -> { joins(:viagens).where(viagens: { status: 'ativa' }).distinct }
   
@@ -19,7 +19,7 @@ has_many :viagens, class_name: 'Viagem', dependent: :destroy
   end
   
   def pontos_ordenados
-    pontos_rotas.includes(:ponto).order(:sequencia).map(&:ponto)
+    pontos.joins(:pontos_rotas).order('pontos_rotas.sequencia ASC')
   end
    def deletion_warning_message
     "Tem certeza de que deseja excluir a rota '#{nome_rota}'?"

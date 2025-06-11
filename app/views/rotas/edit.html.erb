@@ -207,17 +207,14 @@
   if (isValidCoordinate(ponto.latitude, ponto.longitude)) {
     // Criar o marcador com o mesmo estilo da página show
     const marker = L.marker([ponto.latitude, ponto.longitude], {
-      icon: L.divIcon({
-        className: 'custom-marker',  // A classe personalizada para estilo
-        html: `
-          <div style="width: 30px; height: 30px; background-color: #4CAF50; border-radius: 50%; text-align: center; color: white; line-height: 30px;">
-            ${ponto.ordem}
-          </div>
-        `,
-        iconSize: [30, 30], // Tamanho do marcador
-        iconAnchor: [15, 15], // Posição do marcador
-      })
-    }).addTo(RotaForm.instance);
+  icon: L.divIcon({
+    className: 'custom-marker',
+    html: `<div class="marker-content">${ponto.ordem || RotaForm.pontosRota.length + 1}</div>`,
+    iconSize: [40, 40],
+    iconAnchor: [20, 40],
+    popupAnchor: [0, -40],
+  })
+}).addTo(RotaForm.instance);
     
     marker.bindPopup(`<strong>${ponto.nome}</strong><br>${ponto.endereco}`);
     RotaForm.markers.push(marker);
@@ -227,7 +224,15 @@
       RotaForm.routeLine.addLatLng([ponto.latitude, ponto.longitude]);
     } else {
       // Cria uma nova linha de rota
-      RotaForm.routeLine = L.polyline([ [ponto.latitude, ponto.longitude] ], { color: '#10B981' }).addTo(RotaForm.instance);
+      RotaForm.routeLine = L.polyline([[ponto.latitude, ponto.longitude]], {
+  color: '#10B981',
+  weight: 4,
+  opacity: 0.8,
+  dashArray: '10, 10', // cria efeito tracejado
+}).addTo(RotaForm.instance);
+
+// Adiciona animação de desenho da linha
+animateRoute(RotaForm.routeLine);
     }
 
     return marker;
@@ -290,6 +295,29 @@
     document.getElementById("pontos-rota-lista").innerHTML = '<p class="text-sm text-gray-500 text-center" id="lista-vazia">Nenhum ponto adicionado à rota</p>';
     RotaForm.hiddenFields.innerHTML = ''; // Limpar campos ocultos
   }
+function animateRoute(polyline) {
+  const path = polyline.getElement();
+  if (!path) return;
+
+  const length = path.getTotalLength();
+  path.style.strokeDasharray = length;
+  path.style.strokeDashoffset = length;
+
+  let dashOffset = length;
+
+  function animate() {
+    dashOffset -= 2;
+    path.style.strokeDashoffset = dashOffset;
+
+    if (dashOffset <= 0) {
+      path.style.strokeDashoffset = 0;
+    } else {
+      requestAnimationFrame(animate);
+    }
+  }
+
+  animate();
+}
 
   // Função de inicialização do mapa
   function initRotaMap() {
@@ -350,5 +378,39 @@
   });
 })();
 </script>
+
+<style>
+  .custom-marker .marker-content {
+    background-color: #10B981; /* Cor de fundo do marcador */
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 40px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2); /* Sombra para dar um efeito mais moderno */
+    transition: all 0.3s ease;
+  }
+
+  .custom-marker .marker-content:hover {
+    transform: scale(1.1);
+  }
+
+  .leaflet-popup-content {
+    font-size: 14px;
+    color: #333;
+  }
+
+  .leaflet-popup-content strong {
+    font-weight: bold;
+  }
+
+  /* Animação para a linha */
+  .leaflet-path {
+    transition: stroke-dashoffset 1s ease;
+  }
+</style>
 
 

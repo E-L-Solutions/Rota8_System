@@ -5,11 +5,11 @@
     <div class="px-4 py-5 sm:p-6">
       <div class="sm:flex sm:items-center sm:justify-between">
         <div>
-          <h1 class="text-xl font-semibold text-gray-900">Editar Viagem</h1>
-          <p class="mt-2 text-sm text-gray-700">Atualize as informações da viagem.</p>
+          <h1 class="text-xl font-semibold text-gray-900">Editar Viagem #<%= @viagem.id %></h1>
+          <p class="mt-2 text-sm text-gray-700">Modifique as informações da viagem.</p>
         </div>
         <div class="mt-4 sm:mt-0">
-          <%= link_to viagens_path, class: "inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2" do %>
+          <%= link_to "/viagens/#{@viagem.id}", class: "inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2" do %>
             <svg class="-ml-1 mr-2 h-5 w-5 text-gray-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
             </svg>
@@ -60,7 +60,7 @@
           <div>
             <%= form.label :data_inicio, "Data de Início", class: "block text-sm font-medium text-gray-700" %>
             <%= form.datetime_local_field :data_inicio, 
-                value: @viagem.data_inicio&.strftime('%Y-%m-%dT%H:%M'),
+                value: (@viagem.data_inicio&.strftime("%Y-%m-%dT%H:%M")),
                 class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm" %>
           </div>
 
@@ -96,16 +96,16 @@
         </div>
         
         <div id="funcionarios-container" class="space-y-4">
-          <% if @usuarios_selecionados.present? %>
-            <% @usuarios_selecionados.each do |usuario| %>
+          <% if @usuarios_selecionados.any? %>
+            <% @usuarios_selecionados.each do |usuario_selecionado| %>
               <div class="funcionario-item border border-gray-200 rounded-lg p-4">
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <div>
                     <label class="block text-sm font-medium text-gray-700">Funcionário</label>
                     <select name="usuario_ids[]" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm">
                       <option value="">Selecione um funcionário</option>
-                      <% @usuarios.each do |u| %>
-                        <option value="<%= u.id %>" <%= 'selected' if u.id == usuario.id %>><%= u.nome %></option>
+                      <% @usuarios.each do |usuario| %>
+                        <option value="<%= usuario.id %>" <%= 'selected' if usuario.id.to_s == usuario_selecionado['id'].to_s %>><%= usuario.nome %></option>
                       <% end %>
                     </select>
                   </div>
@@ -114,9 +114,9 @@
                     <label class="block text-sm font-medium text-gray-700">Papel</label>
                     <select name="papeis[]" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm">
                       <option value="">Selecione um papel</option>
-                      <option value="motorista" <%= 'selected' if usuario.papel == 'motorista' %>>Motorista</option>
-                      <option value="cobrador" <%= 'selected' if usuario.papel == 'cobrador' %>>Cobrador</option>
-                      <option value="supervisor" <%= 'selected' if usuario.papel == 'supervisor' %>>Supervisor</option>
+                      <option value="motorista" <%= 'selected' if usuario_selecionado['papel'] == 'motorista' %>>Motorista</option>
+                      <option value="cobrador" <%= 'selected' if usuario_selecionado['papel'] == 'cobrador' %>>Cobrador</option>
+                      <option value="supervisor" <%= 'selected' if usuario_selecionado['papel'] == 'supervisor' %>>Supervisor</option>
                     </select>
                   </div>
                   
@@ -183,28 +183,63 @@
     const container = document.getElementById('funcionarios-container');
     const addButton = document.getElementById('add-funcionario');
     
+    function updateAvailableOptions() {
+      const allSelects = container.querySelectorAll('select[name="usuario_ids[]"]');
+      const selectedValues = Array.from(allSelects).map(select => select.value).filter(value => value !== '');
+      
+      allSelects.forEach(select => {
+        const currentValue = select.value;
+        const options = select.querySelectorAll('option');
+        
+        options.forEach(option => {
+          if (option.value === '' || option.value === currentValue) {
+            option.style.display = '';
+          } else if (selectedValues.includes(option.value)) {
+            option.style.display = 'none';
+          } else {
+            option.style.display = '';
+          }
+        });
+      });
+    }
+    
+    function attachEventListeners() {
+      const removeButtons = container.querySelectorAll('.remove-funcionario');
+      const userSelects = container.querySelectorAll('select[name="usuario_ids[]"]');
+      
+      removeButtons.forEach(button => {
+        button.removeEventListener('click', handleRemove);
+        button.addEventListener('click', handleRemove);
+      });
+      
+      userSelects.forEach(select => {
+        select.removeEventListener('change', updateAvailableOptions);
+        select.addEventListener('change', updateAvailableOptions);
+      });
+    }
+    
+    function handleRemove(e) {
+      if (container.children.length > 1) {
+        e.target.closest('.funcionario-item').remove();
+        updateAvailableOptions();
+      }
+    }
+    
     addButton.addEventListener('click', function() {
-      const newItem = document.querySelector('.funcionario-item').cloneNode(true);
+      const firstItem = container.querySelector('.funcionario-item');
+      const newItem = firstItem.cloneNode(true);
       
       newItem.querySelectorAll('select').forEach(select => {
         select.value = '';
       });
       
-      newItem.querySelector('.remove-funcionario').addEventListener('click', function() {
-        if (container.children.length > 1) {
-          this.closest('.funcionario-item').remove();
-        }
-      });
-      
       container.appendChild(newItem);
+      attachEventListeners();
+      updateAvailableOptions();
     });
     
-    document.querySelectorAll('.remove-funcionario').forEach(button => {
-      button.addEventListener('click', function() {
-        if (container.children.length > 1) {
-          this.closest('.funcionario-item').remove();
-        }
-      });
-    });
+    // Inicializar event listeners
+    attachEventListeners();
+    updateAvailableOptions();
   });
 </script>
