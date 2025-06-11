@@ -105,20 +105,21 @@ class DashboardController < ApplicationController
     @viagens_com_estatisticas = []
 
     begin
-      viagens_recentes = if current_usuario.admin?
-        Viagem.includes(:rota).order(created_at: :desc).limit(6)
-      else
-        # Para funcionários, apenas suas viagens usando SQL direto
-        viagens_ids = ActiveRecord::Base.connection.select_values(
-          "SELECT viagem_id FROM usuarios_viagens WHERE usuario_id = #{current_usuario.id} AND data_saida IS NULL"
-        )
-        Viagem.where(id: viagens_ids).includes(:rota).order(created_at: :desc).limit(6)
-      end
+      viagens_recentes = Viagem.includes(:rota).order(created_at: :desc).limit(6)
 
       viagens_recentes.each do |viagem|
-        # Estatísticas da viagem
-        total_checkins = viagem.checkins.count
+        # Total de pontos na rota
+        total_pontos = viagem.rota.pontos.count 
+        
+        # Check-ins realizados
+        checkins_realizados = viagem.checkins.count 
+        
+        # Check-ins concluídos
         checkins_concluidos = viagem.checkins.where(status: 'concluido').count
+        
+        # Progresso de check-ins
+        progresso_checkins = total_pontos > 0 ? ((checkins_concluidos.to_f / total_pontos) * 100).round : 0
+
         total_coletado = viagem.checkins.sum(:quantia_coletada) || 0
         total_despesas = viagem.despesas.sum(:valor) || 0
         total_ocorrencias = viagem.ocorrencias.count
@@ -131,9 +132,9 @@ class DashboardController < ApplicationController
         @viagens_com_estatisticas << {
           viagem: viagem,
           estatisticas: {
-            total_checkins: total_checkins,
+            total_checkins: checkins_realizados, # Número total de check-ins realizados
             checkins_concluidos: checkins_concluidos,
-            progresso_checkins: total_checkins > 0 ? (checkins_concluidos.to_f / total_checkins * 100).round(1) : 0,
+            progresso_checkins: progresso_checkins, 
             total_coletado: total_coletado,
             total_despesas: total_despesas,
             lucro: total_coletado - total_despesas,

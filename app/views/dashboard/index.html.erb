@@ -154,7 +154,8 @@
 
               <!-- Estatísticas Principais -->
               <div class="space-y-2 mb-4">
-                <!-- Progresso de Check-ins -->
+               <!-- Progresso de Check-ins -->
+        
                 <div class="flex items-center justify-between text-sm">
                   <span class="text-gray-600">Check-ins</span>
                   <span class="font-medium text-gray-900">
@@ -162,12 +163,14 @@
                     <span class="text-xs text-gray-500">(<%= stats[:progresso_checkins] %>%)</span>
                   </span>
                 </div>
-                
+
                 <!-- Barra de Progresso -->
                 <div class="w-full bg-gray-200 rounded-full h-2">
                   <div class="bg-emerald-500 h-2 rounded-full transition-all" 
-                       style="width: <%= stats[:progresso_checkins] %>%"></div>
+                      style="width: <%= stats[:progresso_checkins] %>%"></div>
                 </div>
+
+
 
                 <!-- Financeiro -->
                 <div class="flex items-center justify-between text-sm">
