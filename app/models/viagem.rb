@@ -82,6 +82,10 @@ class Viagem < ApplicationRecord
   def lucro
     total_coletado - total_despesas
   end
+ 
+  def funcionarios_ativos
+    usuarios.where(status: 'ativo').select(&:funcionario?) # Filtra apenas os usuários com status 'ativo' e tipo 'funcionario'
+  end
   
   def progresso_checkins
     total_pontos = rota ? rota.pontos.count : 0

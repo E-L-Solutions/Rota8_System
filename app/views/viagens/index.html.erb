@@ -111,7 +111,7 @@
                     <%= viagem.data_inicio&.strftime("%d/%m/%Y %H:%M") %>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full <%= viagem.status_cor %>">
+                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full <%= viagem.status %>">
                       <%= viagem.status_texto %>
                     </span>
                   </td>
@@ -196,7 +196,7 @@
                     <h3 class="text-sm font-semibold text-gray-900"><%= viagem.rota&.nome_rota || "Rota não definida" %></h3>
                   </div>
                 </div>
-                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full <%= viagem.status_cor %>">
+                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full <%= viagem.status %>">
                   <%= viagem.status_texto %>
                 </span>
               </div>
