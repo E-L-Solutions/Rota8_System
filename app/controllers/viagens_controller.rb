@@ -1,6 +1,6 @@
 class ViagensController < ApplicationController
   before_action :authenticate_usuario!
-  before_action :set_viagem, only: %i[ show edit update destroy ]
+  before_action :set_viagem, only: %i[ show edit update destroy ocorrencias ]
 
   def index
     @viagens = Viagem.includes(:rota).order(data_inicio: :desc)
@@ -105,6 +105,26 @@ class ViagensController < ApplicationController
         format.html { redirect_to "/viagens", status: :see_other, alert: "Erro ao excluir a viagem: #{e.message}" }
         format.json { render json: { error: e.message }, status: :unprocessable_entity }
       end
+    end
+  end
+
+  def ocorrencias
+    @ocorrencias = Ocorrencia.joins(:viagem)
+                             .where(viagem_id: @viagem.id)
+                             .order(created_at: :desc)
+    
+    respond_to do |format|
+      format.json { 
+        render json: @ocorrencias.map { |ocorrencia|
+          {
+            id: ocorrencia.id,
+            tipo: ocorrencia.tipo,
+            descricao: ocorrencia.descricao,
+            created_at: ocorrencia.created_at,
+            usuario_nome: ocorrencia.usuario&.nome
+          }
+        }
+      }
     end
   end
 

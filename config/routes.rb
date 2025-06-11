@@ -37,7 +37,11 @@ Rails.application.routes.draw do
   resources :pontos
   resources :rotas
   resources :mesas
-  resources :viagens
+  resources :viagens do
+    member do
+      get :ocorrencias
+    end
+  end
   resources :checkins
   resources :despesas
   resources :ocorrencias

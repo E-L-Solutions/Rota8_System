@@ -29,9 +29,9 @@ class DashboardController < ApplicationController
     # Financeiro do mês atual
     begin
       coletas_mes = Checkin.where(created_at: Date.current.beginning_of_month..Date.current.end_of_month)
-                          .sum(:quantia_coletada) || 0
+                      .sum(:quantia_coletada) || 0
       despesas_mes = Despesa.where(data_despesa: Date.current.beginning_of_month..Date.current.end_of_month)
-                           .sum(:valor) || 0
+                       .sum(:valor) || 0
       
       @financeiro_mes = {
         total_coletas: coletas_mes,
@@ -105,11 +105,22 @@ class DashboardController < ApplicationController
     @viagens_com_estatisticas = []
 
     begin
-      viagens_recentes = Viagem.includes(:rota).order(created_at: :desc).limit(6)
+      viagens_recentes = Viagem.includes(:rota, :checkins, :despesas, :ocorrencias).order(created_at: :desc).limit(6)
 
       viagens_recentes.each do |viagem|
         # Total de pontos na rota
-        total_pontos = viagem.rota.pontos.count 
+        total_pontos = 0
+        if viagem.rota
+          begin
+            # Contar pontos através da associação pontos_rotas
+            total_pontos = viagem.rota.pontos_rotas.count
+            # Alternativa: contar diretamente os pontos
+            # total_pontos = viagem.rota.pontos.count
+          rescue => e
+            Rails.logger.error("Erro ao contar pontos da rota #{viagem.rota.id}: #{e.message}")
+            total_pontos = 0
+          end
+        end
         
         # Check-ins realizados
         checkins_realizados = viagem.checkins.count 
@@ -120,26 +131,50 @@ class DashboardController < ApplicationController
         # Progresso de check-ins
         progresso_checkins = total_pontos > 0 ? ((checkins_concluidos.to_f / total_pontos) * 100).round : 0
 
+        # Valores financeiros
         total_coletado = viagem.checkins.sum(:quantia_coletada) || 0
         total_despesas = viagem.despesas.sum(:valor) || 0
         total_ocorrencias = viagem.ocorrencias.count
         
         # Contar funcionários usando SQL direto
-        funcionarios_count = ActiveRecord::Base.connection.select_value(
-          "SELECT COUNT(*) FROM usuarios_viagens WHERE viagem_id = #{viagem.id} AND data_saida IS NULL"
-        ).to_i
+        funcionarios_count = 0
+        begin
+          funcionarios_count = ActiveRecord::Base.connection.select_value(
+            "SELECT COUNT(*) FROM usuarios_viagens WHERE viagem_id = #{viagem.id} AND data_saida IS NULL"
+          ).to_i
+        rescue => e
+          Rails.logger.error("Erro ao contar funcionários: #{e.message}")
+        end
+
+        # Buscar ocorrências da viagem para o popup
+        ocorrencias_viagem = []
+        begin
+          ocorrencias_viagem = viagem.ocorrencias.includes(:usuario).order(created_at: :desc).map do |ocorrencia|
+            {
+              id: ocorrencia.id,
+              tipo: ocorrencia.tipo || "Ocorrência",
+              descricao: ocorrencia.descricao || "",
+              created_at: ocorrencia.created_at,
+              usuario_nome: ocorrencia.usuario&.nome || "Usuário não identificado"
+            }
+          end
+        rescue => e
+          Rails.logger.error("Erro ao buscar ocorrências: #{e.message}")
+        end
 
         @viagens_com_estatisticas << {
           viagem: viagem,
           estatisticas: {
-            total_checkins: checkins_realizados, # Número total de check-ins realizados
+            total_pontos: total_pontos,
+            total_checkins: checkins_realizados,
             checkins_concluidos: checkins_concluidos,
             progresso_checkins: progresso_checkins, 
             total_coletado: total_coletado,
             total_despesas: total_despesas,
             lucro: total_coletado - total_despesas,
             total_ocorrencias: total_ocorrencias,
-            funcionarios_count: funcionarios_count
+            funcionarios_count: funcionarios_count,
+            ocorrencias: ocorrencias_viagem
           }
         }
       end
@@ -154,10 +189,10 @@ class DashboardController < ApplicationController
       mes_anterior = mes_atual - 1.month
       
       coletas_mes_anterior = Checkin.where(created_at: mes_anterior.beginning_of_month..mes_anterior.end_of_month)
-                                  .sum(:quantia_coletada) || 0
+                               .sum(:quantia_coletada) || 0
       
       despesas_mes_anterior = Despesa.where(data_despesa: mes_anterior.beginning_of_month..mes_anterior.end_of_month)
-                                   .sum(:valor) || 0
+                                 .sum(:valor) || 0
       
       @tendencias = {
         coletas: coletas_mes > 0 && coletas_mes_anterior > 0 ? ((coletas_mes - coletas_mes_anterior) / coletas_mes_anterior * 100).round(1) : 0,

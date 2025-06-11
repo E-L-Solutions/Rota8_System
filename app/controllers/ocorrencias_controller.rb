@@ -58,11 +58,12 @@ class OcorrenciasController < ApplicationController
 
   private
 
-  def set_ocorrencia
-    @ocorrencia = Ocorrencia.find(params.expect(:id))
-  end
+def set_ocorrencia
+  @ocorrencia = Ocorrencia.find(params[:id])
+end
 
-  def ocorrencia_params
-    params.expect(ocorrencia: [ :viagem_id, :tipo, :hora_ocorrencia, :descricao, :caminho_anexo ])
-  end
+def ocorrencia_params
+  params.require(:ocorrencia).permit(:viagem_id, :tipo, :hora_ocorrencia, :descricao, :caminho_anexo)
+end
+
 end

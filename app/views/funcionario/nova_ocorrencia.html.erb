@@ -21,49 +21,68 @@
           </div>
         <% end %>
 
-        <%= form.hidden_field :viagem_id, value: @viagem.id %>
-
+        <!-- Seleção de Viagem -->
         <div>
-          <%= form.label :tipo, "Tipo de Ocorrência", class: "block text-sm font-medium text-gray-700 mb-2" %>
-          <%= form.select :tipo, 
-                          [['Incidente', 'incidente'], 
-                           ['Manutenção', 'manutencao'], 
-                           ['Observação', 'observacao'], 
-                           ['Problema Técnico', 'problema_tecnico'],
-                           ['Atraso', 'atraso'],
-                           ['Cliente Ausente', 'cliente_ausente'],
-                           ['Acidente', 'acidente'],
-                           ['Outros', 'outros']], 
-                          { prompt: "Selecione o tipo" }, 
-                          { class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500" } %>
+          <%= form.label :viagem_id, "Viagem", class: "block text-sm font-medium text-gray-700 mb-2" %>
+          <% viagens_options = Viagem.joins("INNER JOIN usuarios_viagens ON usuarios_viagens.viagem_id = viagens.id")
+                                     .where("usuarios_viagens.usuario_id = ?", current_usuario.id)
+                                     .includes(:rota)
+                                     .map { |v| ["#{v.rota&.nome_rota || 'Sem rota'} - #{v.data_inicio&.strftime('%d/%m/%Y')}", v.id] } %>
+          
+          <% if viagens_options.any? %>
+            <%= form.select :viagem_id, 
+                            options_for_select(viagens_options, @ocorrencia.viagem_id), 
+                            { prompt: "Selecione a viagem" }, 
+                            { class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500", required: true } %>
+          <% else %>
+            <p class="text-sm text-red-500">Você não está associado a nenhuma viagem ativa.</p>
+            <%= link_to "Voltar ao Dashboard", funcionario_dashboard_path, class: "mt-4 inline-block bg-gray-300 hover:bg-gray-400 text-gray-700 font-medium py-2 px-4 rounded-lg transition-colors duration-200" %>
+          <% end %>
         </div>
 
-        <div>
-          <%= form.label :hora_ocorrencia, "Data e Hora da Ocorrência", class: "block text-sm font-medium text-gray-700 mb-2" %>
-          <%= form.datetime_local_field :hora_ocorrencia, value: Time.current.strftime("%Y-%m-%dT%H:%M"),
-                              class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500" %>
-        </div>
-
-        <div>
-          <%= form.label :descricao, "Descrição Detalhada", class: "block text-sm font-medium text-gray-700 mb-2" %>
-          <%= form.text_area :descricao, rows: 5, 
-                             placeholder: "Descreva detalhadamente o que aconteceu...",
-                             class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500" %>
-        </div>
-
-        <div>
-          <%= form.label :anexo, "Anexar Arquivo (opcional)", class: "block text-sm font-medium text-gray-700 mb-2" %>
-          <div class="mt-1 flex items-center">
-            <%= form.file_field :anexo, 
-                               class: "block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-yellow-50 file:text-yellow-700 hover:file:bg-yellow-100" %>
+        <% if viagens_options.any? %>
+          <div>
+            <%= form.label :tipo, "Tipo de Ocorrência", class: "block text-sm font-medium text-gray-700 mb-2" %>
+            <%= form.select :tipo, 
+                            [['Incidente', 'incidente'], 
+                             ['Manutenção', 'manutencao'], 
+                             ['Observação', 'observacao'], 
+                             ['Problema Técnico', 'problema_tecnico'],
+                             ['Atraso', 'atraso'],
+                             ['Cliente Ausente', 'cliente_ausente'],
+                             ['Acidente', 'acidente'],
+                             ['Outros', 'outros']], 
+                            { prompt: "Selecione o tipo" }, 
+                            { class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500", required: true } %>
           </div>
-          <p class="mt-1 text-xs text-gray-500">Formatos aceitos: PDF, JPG, PNG (máx. 5MB)</p>
-        </div>
 
-        <div class="flex space-x-4">
-          <%= form.submit "Registrar Ocorrência", class: "flex-1 bg-yellow-600 hover:bg-yellow-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200" %>
-          <%= link_to "Cancelar", funcionario_dashboard_path, class: "flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 font-medium py-2 px-4 rounded-lg text-center transition-colors duration-200" %>
-        </div>
+          <div>
+            <%= form.label :hora_ocorrencia, "Data e Hora da Ocorrência", class: "block text-sm font-medium text-gray-700 mb-2" %>
+            <%= form.datetime_local_field :hora_ocorrencia, value: Time.current.strftime("%Y-%m-%dT%H:%M"),
+                                class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500", required: true %>
+          </div>
+
+          <div>
+            <%= form.label :descricao, "Descrição Detalhada", class: "block text-sm font-medium text-gray-700 mb-2" %>
+            <%= form.text_area :descricao, rows: 5, 
+                               placeholder: "Descreva detalhadamente o que aconteceu...",
+                               class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500", required: true %>
+          </div>
+
+          <div>
+            <%= form.label :anexo, "Anexar Arquivo (opcional)", class: "block text-sm font-medium text-gray-700 mb-2" %>
+            <div class="mt-1 flex items-center">
+              <%= form.file_field :anexo, 
+                                 class: "block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-yellow-50 file:text-yellow-700 hover:file:bg-yellow-100" %>
+            </div>
+            <p class="mt-1 text-xs text-gray-500">Formatos aceitos: PDF, JPG, PNG (máx. 5MB)</p>
+          </div>
+
+          <div class="flex space-x-4">
+            <%= form.submit "Registrar Ocorrência", class: "flex-1 bg-yellow-600 hover:bg-yellow-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200" %>
+            <%= link_to "Cancelar", funcionario_dashboard_path, class: "flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 font-medium py-2 px-4 rounded-lg text-center transition-colors duration-200" %>
+          </div>
+        <% end %>
       <% end %>
 
     </div>

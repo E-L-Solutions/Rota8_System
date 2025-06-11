@@ -27,7 +27,7 @@ class FuncionarioController < ApplicationController
     if @tem_viagens
       @checkins_realizados = Checkin.joins("INNER JOIN viagens ON viagens.id = checkins.viagem_id")
                                    .joins("INNER JOIN usuarios_viagens ON usuarios_viagens.viagem_id = viagens.id")
-                                   .where("usuarios_viagens.usuario_id = ?", @usuario.id)
+                                   .where("usuarios_viagens.usuario_id = ? AND checkins.status = 'concluido'", @usuario.id)
                                    .includes(:ponto)
                                    .order(hora_checkin: :desc)
                                    .limit(5)
@@ -105,7 +105,7 @@ class FuncionarioController < ApplicationController
       return
     end
     
-    @pontos = @viagem.rota&.pontos || Ponto.all
+    @pontos = @viagem.rota&.pontos || []
     @checkin = Checkin.new(viagem_id: @viagem_id)
   end
   
@@ -148,7 +148,7 @@ class FuncionarioController < ApplicationController
       redirect_to funcionario_dashboard_path
     else
       @viagem = Viagem.find_by(id: @checkin.viagem_id)
-      @pontos = @viagem.rota&.pontos || Ponto.all
+      @pontos = @viagem.rota&.pontos || []
       flash.now[:alert] = "Erro ao realizar check-in: #{@checkin.errors.full_messages.join(', ')}"
       render :checkin
     end
@@ -243,7 +243,7 @@ class FuncionarioController < ApplicationController
     end
     
     @viagem = @checkin.viagem
-    @pontos = @viagem.rota&.pontos || Ponto.all
+    @pontos = @viagem.rota&.pontos || []
   end
   
   def atualizar_checkin
@@ -302,7 +302,7 @@ class FuncionarioController < ApplicationController
     else
       Rails.logger.error "Erro ao atualizar checkin: #{@checkin.errors.full_messages}"
       @viagem = @checkin.viagem
-      @pontos = @viagem.rota&.pontos || Ponto.all
+      @pontos = @viagem.rota&.pontos || []
       flash.now[:alert] = "Erro ao atualizar check-in: #{@checkin.errors.full_messages.join(', ')}"
       render :editar_checkin
     end
@@ -326,6 +326,7 @@ class FuncionarioController < ApplicationController
     end
     
     @ocorrencia = Ocorrencia.new(viagem_id: @viagem_id, hora_ocorrencia: Time.current)
+    @viagens_disponiveis = obter_viagens_disponiveis
   end
   
   def create_ocorrencia
@@ -394,6 +395,7 @@ class FuncionarioController < ApplicationController
     end
     
     @despesa = Despesa.new(viagem_id: @viagem_id, data_despesa: Time.current)
+    @viagens_disponiveis = obter_viagens_disponiveis
   end
   
   def create_despesa
@@ -490,7 +492,7 @@ class FuncionarioController < ApplicationController
     
     Checkin.joins("INNER JOIN viagens ON viagens.id = checkins.viagem_id")
           .joins("INNER JOIN usuarios_viagens ON usuarios_viagens.viagem_id = viagens.id")
-          .where("usuarios_viagens.usuario_id = ? AND checkins.hora_checkin BETWEEN ? AND ?", 
+          .where("usuarios_viagens.usuario_id = ? AND checkins.hora_checkin BETWEEN ? AND ? AND checkins.status = 'concluido'", 
                  @usuario.id, inicio_dia, fim_dia)
           .count
   end
@@ -506,10 +508,10 @@ class FuncionarioController < ApplicationController
     fim_mes = Date.current.end_of_month
     
     Checkin.joins("INNER JOIN viagens ON viagens.id = checkins.viagem_id")
-          .joins("INNER JOIN usuarios_viagens ON usuarios_viagens.viagem_id = viagens.id")
-          .where("usuarios_viagens.usuario_id = ? AND checkins.hora_checkin BETWEEN ? AND ?", 
-                 @usuario.id, inicio_mes, fim_mes)
-          .sum(:quantia_coletada) || 0
+        .joins("INNER JOIN usuarios_viagens ON usuarios_viagens.viagem_id = viagens.id")
+        .where("usuarios_viagens.usuario_id = ? AND checkins.hora_checkin BETWEEN ? AND ? AND checkins.status = 'concluido'", 
+               @usuario.id, inicio_mes, fim_mes)
+        .sum(:quantia_coletada) || 0
   end
   
   def contar_ocorrencias_mes
@@ -527,14 +529,14 @@ class FuncionarioController < ApplicationController
     # Total de pontos na rota
     total_pontos = viagem.rota ? viagem.rota.pontos.count : 0
     
-    # Check-ins concluídos
-    checkins_concluidos = Checkin.where(viagem_id: viagem.id).count
+    # Check-ins concluídos (excluindo cancelados)
+    checkins_concluidos = Checkin.where(viagem_id: viagem.id, status: 'concluido').count
     
     # Progresso
     progresso = total_pontos > 0 ? ((checkins_concluidos.to_f / total_pontos) * 100).round : 0
     
-    # Valores financeiros
-    total_coletado = Checkin.where(viagem_id: viagem.id).sum(:quantia_coletada) || 0
+    # Valores financeiros (excluindo cancelados)
+    total_coletado = Checkin.where(viagem_id: viagem.id, status: 'concluido').sum(:quantia_coletada) || 0
     total_despesas = Despesa.where(viagem_id: viagem.id).sum(:valor) || 0
     lucro = total_coletado - total_despesas
     
@@ -562,5 +564,12 @@ class FuncionarioController < ApplicationController
   
   def despesa_params
     params.require(:despesa).permit(:viagem_id, :tipo, :valor, :data_despesa, :notas)
+  end
+
+  def obter_viagens_disponiveis
+    Viagem.joins("INNER JOIN usuarios_viagens ON usuarios_viagens.viagem_id = viagens.id")
+          .where("usuarios_viagens.usuario_id = ?", @usuario.id)
+          .includes(:rota)
+          .order(:data_inicio)
   end
 end
